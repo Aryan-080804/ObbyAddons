@@ -1,0 +1,22 @@
+# Gradle caches
+.gradle/
+.gradle-cache/
+
+# Compiled files and build outputs
+build/
+**/build/
+*.class
+
+# Minecraft runtime files
+run/
+
+# macOS files
+.DS_Store
+**/.DS_Store
+
+# IDE files
+.idea/
+*.iml
+
+# Logs
+*.log
