@@ -1305,7 +1305,7 @@ public final class DungeonLootScreen extends Screen {
             MouseButtonEvent event,
             boolean doubleClick
     ) {
-        if (event.button() == 0) {
+        if (event.button() == 1) {
 
             int panelX =
                     getPanelX();

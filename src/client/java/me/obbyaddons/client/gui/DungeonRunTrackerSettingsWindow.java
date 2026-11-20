@@ -210,7 +210,7 @@ public final class DungeonRunTrackerSettingsWindow {
             double mouseY,
             int button
     ) {
-        if (button != 0) {
+        if (button != 1) {
             return false;
         }
 

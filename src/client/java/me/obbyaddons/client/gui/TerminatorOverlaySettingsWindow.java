@@ -142,7 +142,7 @@ public final class TerminatorOverlaySettingsWindow {
             int button
     ) {
 
-        if (button != 0) {
+        if (button != 1) {
             return false;
         }
 

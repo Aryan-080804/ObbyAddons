@@ -1,45 +1,45 @@
 package me.obbyaddons.client.features.dungeon.tracker;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
-import com.google.gson.Strictness;
-import com.google.gson.stream.JsonReader;
+import me.obbyaddons.pricing.PriceCatalog;
+import me.obbyaddons.pricing.PriceCatalogParser;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.io.StringReader;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
-import java.util.Locale;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.zip.GZIPInputStream;
 
 public final class PriceProvider {
 
-    private static final URI PRICES_URI =
+    private static final URI AUCTION_HOUSE_URI =
             URI.create(
-                    "https://api.starred.foo/prices"
+                    "https://api.eliteskyblock.com/resources/auctions/neu?mode=smooth"
+            );
+
+    private static final URI BAZAAR_URI =
+            URI.create(
+                    "https://api.hypixel.net/v2/skyblock/bazaar"
             );
 
     private static final Duration REQUEST_TIMEOUT =
-            Duration.ofSeconds(10);
+            Duration.ofSeconds(30);
 
     private static final long REFRESH_MINUTES =
-            10L;
+            2L;
 
     private static final HttpClient HTTP_CLIENT =
             HttpClient.newBuilder()
                     .connectTimeout(
-                            Duration.ofSeconds(5)
+                            Duration.ofSeconds(10)
                     )
                     .build();
 
@@ -49,7 +49,7 @@ public final class PriceProvider {
                         Thread thread =
                                 new Thread(
                                         runnable,
-                                        "ObbyAddons-StarredPrices"
+                                        "ObbyAddons-Prices"
                                 );
 
                         thread.setDaemon(true);
@@ -58,11 +58,13 @@ public final class PriceProvider {
                     }
             );
 
-    private static volatile Map<String, Double> prices =
-            Map.of();
+    private static final AtomicBoolean REFRESHING =
+            new AtomicBoolean(
+                    false
+            );
 
-    private static volatile Map<String, String> sources =
-            Map.of();
+    private static volatile PriceCatalog catalog =
+            PriceCatalog.EMPTY;
 
     private static volatile long lastSuccessfulRefresh =
             0L;
@@ -102,30 +104,163 @@ public final class PriceProvider {
 
     private static void refreshSafely() {
 
-        try {
-
-            refresh();
-
-        } catch (Exception exception) {
-
+        if (
+                !REFRESHING.compareAndSet(
+                        false,
+                        true
+                )
+        ) {
             System.out.println(
-                    "[ObbyAddons] Failed to refresh Starred prices. "
+                    "[ObbyAddons] Price refresh already running; skipping overlapping request."
+            );
+            return;
+        }
+
+        try {
+            refresh();
+        } catch (Exception exception) {
+            System.out.println(
+                    "[ObbyAddons] Failed to refresh market prices. "
                             + "Keeping previous prices."
             );
 
             exception.printStackTrace();
+        } finally {
+            REFRESHING.set(
+                    false
+            );
         }
     }
 
-    private static void refresh()
-            throws IOException, InterruptedException {
+    private static void refresh() {
+
+        PriceCatalog next =
+                catalog;
+
+        boolean auctionHouseUpdated =
+                false;
+
+        boolean bazaarUpdated =
+                false;
+
+        try {
+            Map<String, Double> auctionHouse =
+                    PriceCatalogParser.parseEliteLowestBin(
+                            fetchJson(
+                                    AUCTION_HOUSE_URI,
+                                    "Elite SkyBlock lowest BIN"
+                            )
+                    );
+
+            next =
+                    next.withAuctionHouse(
+                            auctionHouse
+                    );
+
+            auctionHouseUpdated =
+                    true;
+
+            System.out.println(
+                    "[ObbyAddons] Loaded "
+                            + auctionHouse.size()
+                            + " Elite SkyBlock lowest-BIN prices."
+            );
+
+        } catch (Exception exception) {
+
+            System.out.println(
+                    "[ObbyAddons] Failed to refresh Elite SkyBlock lowest-BIN prices. "
+                            + "Keeping previous auction-house prices."
+            );
+
+            exception.printStackTrace();
+        }
+
+        try {
+            Map<String, Double> bazaar =
+                    PriceCatalogParser.parseHypixelBazaar(
+                            fetchJson(
+                                    BAZAAR_URI,
+                                    "Hypixel Bazaar"
+                            )
+                    );
+
+            next =
+                    next.withBazaar(
+                            bazaar
+                    );
+
+            bazaarUpdated =
+                    true;
+
+            System.out.println(
+                    "[ObbyAddons] Loaded "
+                            + bazaar.size()
+                            + " Hypixel Bazaar instant-buy prices."
+            );
+
+        } catch (Exception exception) {
+
+            System.out.println(
+                    "[ObbyAddons] Failed to refresh Hypixel Bazaar prices. "
+                            + "Keeping previous bazaar prices."
+            );
+
+            exception.printStackTrace();
+        }
+
+        if (
+                !auctionHouseUpdated
+                        && !bazaarUpdated
+        ) {
+            System.out.println(
+                    "[ObbyAddons] Both pricing endpoints failed. "
+                            + "Keeping previous prices."
+            );
+            return;
+        }
+
+        catalog =
+                next;
+
+        lastSuccessfulRefresh =
+                System.currentTimeMillis();
+
+        System.out.println(
+                "[ObbyAddons] Market prices ready: "
+                        + catalog.getPriceCount()
+                        + " unique IDs "
+                        + "(AH "
+                        + catalog.getAuctionHouseCount()
+                        + ", bazaar "
+                        + catalog.getBazaarCount()
+                        + ")."
+        );
+    }
+
+    private static String fetchJson(
+            URI uri,
+            String sourceName
+    ) throws IOException, InterruptedException {
 
         HttpRequest request =
                 HttpRequest.newBuilder(
-                                PRICES_URI
+                                uri
                         )
                         .timeout(
                                 REQUEST_TIMEOUT
+                        )
+                        .header(
+                                "Accept",
+                                "application/json"
+                        )
+                        .header(
+                                "Accept-Encoding",
+                                "gzip"
+                        )
+                        .header(
+                                "User-Agent",
+                                "ObbyAddons/1.0.0 (https://github.com/Aryan-080804/ObbyAddons)"
                         )
                         .GET()
                         .build();
@@ -140,22 +275,10 @@ public final class PriceProvider {
                 response.statusCode();
 
         System.out.println(
-                "[ObbyAddons] Starred status: "
+                "[ObbyAddons] "
+                        + sourceName
+                        + " status: "
                         + status
-        );
-
-        System.out.println(
-                "[ObbyAddons] Starred content type: "
-                        + response.headers()
-                        .firstValue("Content-Type")
-                        .orElse("unknown")
-        );
-
-        System.out.println(
-                "[ObbyAddons] Starred content encoding: "
-                        + response.headers()
-                        .firstValue("Content-Encoding")
-                        .orElse("none")
         );
 
         if (
@@ -163,17 +286,34 @@ public final class PriceProvider {
                         || status >= 300
         ) {
             throw new IOException(
-                    "Unexpected Starred response status: "
+                    "Unexpected "
+                            + sourceName
+                            + " response status: "
                             + status
             );
         }
 
         String contentEncoding =
                 response.headers()
-                        .firstValue("Content-Encoding")
-                        .orElse("");
+                        .firstValue(
+                                "Content-Encoding"
+                        )
+                        .orElse(
+                                ""
+                        );
 
-        String responseBody;
+        byte[] body =
+                response.body();
+
+        if (
+                body == null
+                        || body.length == 0
+        ) {
+            throw new IOException(
+                    sourceName
+                            + " response was empty."
+            );
+        }
 
         if ("gzip".equalsIgnoreCase(contentEncoding)) {
 
@@ -181,511 +321,60 @@ public final class PriceProvider {
                     GZIPInputStream gzipInputStream =
                             new GZIPInputStream(
                                     new ByteArrayInputStream(
-                                            response.body()
+                                            body
                                     )
                             )
             ) {
-
-                responseBody =
-                        new String(
-                                gzipInputStream.readAllBytes(),
-                                StandardCharsets.UTF_8
-                        );
-            }
-
-        } else {
-
-            responseBody =
-                    new String(
-                            response.body(),
-                            StandardCharsets.UTF_8
-                    );
-        }
-
-        JsonReader reader =
-                new JsonReader(
-                        new StringReader(
-                                responseBody
-                        )
+                return new String(
+                        gzipInputStream.readAllBytes(),
+                        StandardCharsets.UTF_8
                 );
+            }
+        }
 
-        reader.setStrictness(
-                Strictness.LENIENT
+        return new String(
+                body,
+                StandardCharsets.UTF_8
         );
-
-        JsonElement parsed =
-                JsonParser.parseReader(
-                        reader
-                );
-
-        if (!parsed.isJsonObject()) {
-            throw new IOException(
-                    "Starred returned invalid JSON."
-            );
-        }
-
-        JsonObject root =
-                parsed.getAsJsonObject();
-
-        Map<String, Double> nextPrices =
-                new ConcurrentHashMap<>();
-
-        Map<String, String> nextSources =
-                new ConcurrentHashMap<>();
-
-        JsonObject auctionHouse =
-                root.has("auction_house")
-                        && root.get("auction_house").isJsonObject()
-                        ? root.getAsJsonObject("auction_house")
-                        : null;
-
-        JsonObject bazaar =
-                root.has("bazaar")
-                        && root.get("bazaar").isJsonObject()
-                        ? root.getAsJsonObject("bazaar")
-                        : null;
-
-        int rawAuctionHouseCount =
-                auctionHouse == null
-                        ? 0
-                        : auctionHouse.size();
-
-        int rawBazaarCount =
-                bazaar == null
-                        ? 0
-                        : bazaar.size();
-
-        int auctionHouseCount = 0;
-        int bazaarCount = 0;
-
-        if (auctionHouse != null) {
-
-            int beforeAuctionHouse =
-                    nextPrices.size();
-
-            loadAuctionHouse(
-                    auctionHouse,
-                    nextPrices,
-                    nextSources
-            );
-
-            auctionHouseCount =
-                    nextPrices.size()
-                            - beforeAuctionHouse;
-        }
-
-        if (bazaar != null) {
-
-            int beforeBazaar =
-                    nextPrices.size();
-
-            loadBazaar(
-                    bazaar,
-                    nextPrices,
-                    nextSources
-            );
-
-            bazaarCount =
-                    nextPrices.size()
-                            - beforeBazaar;
-        }
-
-        if (nextPrices.isEmpty()) {
-
-            throw new IOException(
-                    "Starred returned zero usable prices."
-            );
-        }
-
-        prices =
-                Map.copyOf(
-                        nextPrices
-                );
-
-        sources =
-                Map.copyOf(
-                        nextSources
-                );
-
-        lastSuccessfulRefresh =
-                System.currentTimeMillis();
-
-        System.out.println(
-                "[ObbyAddons] Starred auction house: "
-                        + auctionHouseCount
-                        + "/"
-                        + rawAuctionHouseCount
-                        + " usable."
-        );
-
-        System.out.println(
-                "[ObbyAddons] Starred bazaar: "
-                        + bazaarCount
-                        + "/"
-                        + rawBazaarCount
-                        + " usable."
-        );
-
-        System.out.println(
-                "[ObbyAddons] Loaded "
-                        + prices.size()
-                        + " unique Starred prices."
-        );
-    }
-
-    private static void loadAuctionHouse(
-            JsonObject section,
-            Map<String, Double> nextPrices,
-            Map<String, String> nextSources
-    ) {
-
-        if (section == null) {
-            return;
-        }
-
-        for (
-                Map.Entry<String, JsonElement> entry
-                : section.entrySet()
-        ) {
-
-            if (!entry.getValue().isJsonObject()) {
-                continue;
-            }
-
-            JsonObject priceObject =
-                    entry.getValue()
-                            .getAsJsonObject();
-
-            Double lbin =
-                    positiveNumber(
-                            priceObject,
-                            "lbin"
-                    );
-
-            Double p3d =
-                    positiveNumber(
-                            priceObject,
-                            "p3d"
-                    );
-
-            Double p7d =
-                    positiveNumber(
-                            priceObject,
-                            "p7d"
-                    );
-
-            Double price =
-                    firstPositive(
-                            lbin,
-                            p3d,
-                            p7d
-                    );
-
-            if (
-                    price == null
-                            || price <= 0.0D
-            ) {
-                continue;
-            }
-
-            String itemId =
-                    entry.getKey();
-
-            if (
-                    itemId == null
-                            || itemId.isBlank()
-            ) {
-                continue;
-            }
-
-            nextPrices.put(
-                    itemId,
-                    price
-            );
-
-            nextSources.put(
-                    itemId,
-                    "auction_house"
-            );
-        }
-    }
-
-    private static void loadBazaar(
-            JsonObject section,
-            Map<String, Double> nextPrices,
-            Map<String, String> nextSources
-    ) {
-
-        if (section == null) {
-            return;
-        }
-
-        for (
-                Map.Entry<String, JsonElement> entry
-                : section.entrySet()
-        ) {
-
-            if (!entry.getValue().isJsonObject()) {
-                continue;
-            }
-
-            JsonObject priceObject =
-                    entry.getValue()
-                            .getAsJsonObject();
-
-            Double instantSell =
-                    positiveNumber(
-                            priceObject,
-                            "is"
-                    );
-
-            Double sellOffer =
-                    positiveNumber(
-                            priceObject,
-                            "ts"
-                    );
-
-            Double instantBuy =
-                    positiveNumber(
-                            priceObject,
-                            "ib"
-                    );
-
-            Double buyOrder =
-                    positiveNumber(
-                            priceObject,
-                            "tb"
-                    );
-
-            Double price =
-                    firstPositive(
-                            instantSell,
-                            sellOffer,
-                            instantBuy,
-                            buyOrder
-                    );
-
-            if (
-                    price == null
-                            || price <= 0.0D
-            ) {
-                continue;
-            }
-
-            String itemId =
-                    entry.getKey();
-
-            if (
-                    itemId == null
-                            || itemId.isBlank()
-            ) {
-                continue;
-            }
-
-            /*
-             * Preserve an auction-house price if the same
-             * item is present in both sections.
-             */
-            if (
-                    nextPrices.containsKey(
-                            itemId
-                    )
-            ) {
-                continue;
-            }
-
-            nextPrices.put(
-                    itemId,
-                    price
-            );
-
-            nextSources.put(
-                    itemId,
-                    "bazaar"
-            );
-        }
-    }
-
-    private static String resolvePriceId(
-            String itemId
-    ) {
-
-        if (
-                itemId == null
-                        || itemId.isBlank()
-        ) {
-            return "";
-        }
-
-        String normalized =
-                itemId.trim()
-                        .toUpperCase(
-                                Locale.ROOT
-                        );
-
-        return switch (normalized) {
-
-            case "APEX_DRAGON_SHARD" ->
-                    "SHARD_APEX_DRAGON";
-
-            case "POWER_DRAGON_SHARD" ->
-                    "SHARD_POWER_DRAGON";
-
-            case "BONZO_SHARD" ->
-                    "SHARD_BONZO";
-
-            case "SCARF_SHARD" ->
-                    "SHARD_SCARF";
-
-            case "THORN_SHARD" ->
-                    "SHARD_THORN";
-
-            default ->
-                    normalized;
-        };
     }
 
     public static long getPriceCoins(
             String itemId
     ) {
-
-        String resolvedId =
-                resolvePriceId(
-                        itemId
-                );
-
-        if (resolvedId.isBlank()) {
-            return 0L;
-        }
-
-        Double price =
-                prices.get(
-                        resolvedId
-                );
-
-        if (price == null) {
-            return 0L;
-        }
-
-        return Math.max(
-                0L,
-                Math.round(
-                        price
-                )
+        return catalog.getPriceCoins(
+                itemId
         );
     }
 
     public static double getPrice(
             String itemId
     ) {
-
-        String resolvedId =
-                resolvePriceId(
-                        itemId
-                );
-
-        if (resolvedId.isBlank()) {
-            return 0.0D;
-        }
-
-        return prices.getOrDefault(
-                resolvedId,
-                0.0D
+        return catalog.getPrice(
+                itemId
         );
     }
 
     public static String getSource(
             String itemId
     ) {
-
-        String resolvedId =
-                resolvePriceId(
-                        itemId
-                );
-
-        if (resolvedId.isBlank()) {
-            return "";
-        }
-
-        return sources.getOrDefault(
-                resolvedId,
-                ""
+        return catalog.getSource(
+                itemId
         );
     }
 
     public static boolean hasPrice(
             String itemId
     ) {
-
-        String resolvedId =
-                resolvePriceId(
-                        itemId
-                );
-
-        return !resolvedId.isBlank()
-                && prices.containsKey(
-                        resolvedId
-                );
+        return catalog.hasPrice(
+                itemId
+        );
     }
 
     public static int getPriceCount() {
-
-        return prices.size();
+        return catalog.getPriceCount();
     }
 
     public static long getLastSuccessfulRefresh() {
-
         return lastSuccessfulRefresh;
-    }
-
-    private static Double positiveNumber(
-            JsonObject object,
-            String key
-    ) {
-
-        if (object == null) {
-            return null;
-        }
-
-        JsonElement element =
-                object.get(
-                        key
-                );
-
-        if (
-                element == null
-                        || !element.isJsonPrimitive()
-                        || !element
-                        .getAsJsonPrimitive()
-                        .isNumber()
-        ) {
-            return null;
-        }
-
-        double value =
-                element.getAsDouble();
-
-        if (value <= 0.0D) {
-            return null;
-        }
-
-        return value;
-    }
-
-    private static Double firstPositive(
-            Double... values
-    ) {
-
-        for (Double value : values) {
-
-            if (
-                    value != null
-                            && value > 0.0D
-            ) {
-                return value;
-            }
-        }
-
-        return null;
     }
 }

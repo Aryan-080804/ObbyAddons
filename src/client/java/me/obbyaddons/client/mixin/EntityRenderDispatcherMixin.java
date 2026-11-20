@@ -28,6 +28,7 @@ public abstract class EntityRenderDispatcherMixin {
             double x,
             double y,
             double z,
+            float distance,
             CallbackInfoReturnable<Boolean> cir
     ) {
 

@@ -248,7 +248,7 @@ public final class TerminalClickTimerSettingsWindow {
             int button
     ) {
 
-        if (button != 0) {
+        if (button != 1) {
             return false;
         }
 

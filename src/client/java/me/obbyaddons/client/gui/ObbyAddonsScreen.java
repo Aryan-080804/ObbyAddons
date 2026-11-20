@@ -664,13 +664,13 @@ public final class ObbyAddonsScreen extends Screen {
         if (hoveredFeature != null) {
 
             // Left click = toggle entire feature
-            if (event.button() == 0) {
+            if (event.button() == 1) {
                 hoveredFeature.toggle();
                 return true;
             }
 
             // Right click = open settings
-            if (event.button() == 1) {
+            if (event.button() == 3) {
 
                 String name =
                         hoveredFeature.getName();
@@ -721,7 +721,7 @@ public final class ObbyAddonsScreen extends Screen {
             return false;
         }
 
-        if (event.button() == 0 &&
+        if (event.button() == 1 &&
                 chatCleanerSettingsWindow
                         .isCloseButtonHovered(
                                 event.x(),
@@ -740,7 +740,7 @@ public final class ObbyAddonsScreen extends Screen {
             return true;
         }
 
-        if (event.button() == 0 &&
+        if (event.button() == 1 &&
                 chatCleanerSettingsWindow
                         .isHeaderHovered(
                                 event.x(),
@@ -766,7 +766,7 @@ public final class ObbyAddonsScreen extends Screen {
         }
 
         if (
-                event.button() == 0
+                event.button() == 1
                         && dungeonRunTrackerSettingsWindow
                         .isCloseButtonHovered(
                                 event.x(),
@@ -788,7 +788,7 @@ public final class ObbyAddonsScreen extends Screen {
         }
 
         if (
-                event.button() == 0
+                event.button() == 1
                         && dungeonRunTrackerSettingsWindow
                         .isHeaderHovered(
                                 event.x(),
@@ -831,7 +831,7 @@ public final class ObbyAddonsScreen extends Screen {
             return false;
         }
 
-        if (event.button() == 0 &&
+        if (event.button() == 1 &&
                 stormSettingsWindow
                         .isCloseButtonHovered(
                                 event.x(),
@@ -850,7 +850,7 @@ public final class ObbyAddonsScreen extends Screen {
             return true;
         }
 
-        if (event.button() == 0 &&
+        if (event.button() == 1 &&
                 stormSettingsWindow
                         .isHeaderHovered(
                                 event.x(),
@@ -875,7 +875,7 @@ public final class ObbyAddonsScreen extends Screen {
             return false;
         }
 
-        if (event.button() == 0 &&
+        if (event.button() == 1 &&
                 explosiveArrowSettingsWindow
                         .isCloseButtonHovered(
                                 event.x(),
@@ -894,7 +894,7 @@ public final class ObbyAddonsScreen extends Screen {
             return true;
         }
 
-        if (event.button() == 0 &&
+        if (event.button() == 1 &&
                 explosiveArrowSettingsWindow
                         .isHeaderHovered(
                                 event.x(),
@@ -921,7 +921,7 @@ public final class ObbyAddonsScreen extends Screen {
         }
 
         // Close button
-        if (event.button() == 0 &&
+        if (event.button() == 1 &&
                 terminatorOverlaySettingsWindow
                         .isCloseButtonHovered(
                                 event.x(),
@@ -942,7 +942,7 @@ public final class ObbyAddonsScreen extends Screen {
         }
 
         // Drag window
-        if (event.button() == 0 &&
+        if (event.button() == 1 &&
                 terminatorOverlaySettingsWindow
                         .isHeaderHovered(
                                 event.x(),
@@ -969,7 +969,7 @@ public final class ObbyAddonsScreen extends Screen {
         }
 
         // Close button
-        if (event.button() == 0 &&
+        if (event.button() == 1 &&
                 terminalClickTimerSettingsWindow
                         .isCloseButtonHovered(
                                 event.x(),
@@ -990,7 +990,7 @@ public final class ObbyAddonsScreen extends Screen {
         }
 
         // Drag settings window
-        if (event.button() == 0 &&
+        if (event.button() == 1 &&
                 terminalClickTimerSettingsWindow
                         .isHeaderHovered(
                                 event.x(),

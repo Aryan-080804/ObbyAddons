@@ -31,6 +31,9 @@ dependencies {
 
     // Hypixel Mod API
     include implementation("net.hypixel:mod-api:${project.hypixel_api_version}")
+
+    testImplementation "org.junit.jupiter:junit-jupiter:5.11.4"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.11.4"
 }
 
 processResources {
@@ -52,6 +55,10 @@ java {
 
     sourceCompatibility = JavaVersion.VERSION_25
     targetCompatibility = JavaVersion.VERSION_25
+}
+
+test {
+    useJUnitPlatform()
 }
 
 jar {

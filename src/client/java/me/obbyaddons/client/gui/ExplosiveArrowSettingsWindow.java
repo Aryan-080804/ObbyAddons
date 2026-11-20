@@ -230,7 +230,7 @@ public final class ExplosiveArrowSettingsWindow {
             double mouseY,
             int button
     ) {
-        if (button != 0) {
+        if (button != 1) {
             return false;
         }
 

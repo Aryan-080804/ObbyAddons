@@ -383,7 +383,7 @@ public final class StormSettingsWindow {
             double mouseY,
             int button
     ) {
-        if (button != 0) {
+        if (button != 1) {
             return false;
         }
 

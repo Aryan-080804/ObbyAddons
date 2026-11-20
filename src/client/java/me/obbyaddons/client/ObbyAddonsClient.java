@@ -240,10 +240,11 @@ public class ObbyAddonsClient implements ClientModInitializer {
         DungeonRunTrackerHud.init();
 
         /*
-         * Start the live Athen price cache.
+         * Start the live market price cache.
          *
-         * It fetches immediately, then refreshes
-         * automatically every 10 minutes.
+         * It fetches Elite lowest-BIN and Hypixel
+         * Bazaar prices immediately, then refreshes
+         * both about every 2 minutes.
          */
         PriceProvider.start();
 

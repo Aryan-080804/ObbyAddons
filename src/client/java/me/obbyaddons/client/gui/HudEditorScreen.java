@@ -535,7 +535,7 @@ public final class HudEditorScreen extends Screen {
             MouseButtonEvent event,
             boolean doubleClick
     ) {
-        if (event.button() != 0) {
+        if (event.button() != 1) {
             return super.mouseClicked(
                     event,
                     doubleClick
