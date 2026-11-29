@@ -150,6 +150,18 @@ public final class ObbyConfig {
     public int pearlTrajectoryColor =
             0xFF7C3AED;
 
+    
+    // =========================
+    // FISHING PET HELPER
+    // =========================
+
+    public boolean fishingPetHelperEnabled = false;
+
+    public int fishingPetSlot = 1;
+
+    public boolean petMenuKeybindsEnabled = false;
+
+
     private ObbyConfig() {
     }
 

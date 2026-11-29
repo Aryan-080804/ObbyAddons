@@ -46,6 +46,12 @@ import me.obbyaddons.client.util.ServerTickTracker;
 
 import me.obbyaddons.feature.FeatureManager;
 
+
+import me.obbyaddons.client.features.general.fishing.FishingPetHelper;
+import me.obbyaddons.client.features.general.fishing.FishingPetHelperFeature;
+import me.obbyaddons.client.features.general.fishing.PetMenuKeybindsFeature;
+
+
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 
@@ -226,6 +232,8 @@ public class ObbyAddonsClient implements ClientModInitializer {
 
         PearlTrajectoryRenderer.init();
 
+        FishingPetHelper.init();
+
         /*
          * Run tracking stays active even if the HUD
          * is toggled off.
@@ -292,6 +300,14 @@ public class ObbyAddonsClient implements ClientModInitializer {
 
                     FeatureManager.register(
                             new DungeonItemHighlightFeature()
+                    );
+
+                    FeatureManager.register(
+                            new FishingPetHelperFeature()
+                    );
+
+                    FeatureManager.register(
+                            new PetMenuKeybindsFeature()
                     );
 
                     // Apply saved Chat Cleaner state

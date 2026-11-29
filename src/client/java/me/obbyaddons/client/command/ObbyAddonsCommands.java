@@ -1,9 +1,13 @@
+
 package me.obbyaddons.client.command;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 
+import me.obbyaddons.client.config.ObbyConfig;
 import me.obbyaddons.client.features.dungeon.tracker.PriceProvider;
+
 import me.obbyaddons.client.gui.DungeonLootScreen;
 import me.obbyaddons.client.gui.HudEditorScreen;
 import me.obbyaddons.client.gui.ObbyAddonsScreen;
@@ -13,124 +17,196 @@ import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+
+import java.util.List;
+import java.util.function.IntSupplier;
+import java.util.function.Supplier;
 
 public final class ObbyAddonsCommands {
 
     private ObbyAddonsCommands() {
     }
 
+    private static final String PREFIX =
+            "[ObbyAddons] ";
+
+    // =========================
+    // COMMAND ALIASES
+    // =========================
+
+    private static final List<String> ALIASES = List.of(
+            "obbyaddons",
+            "oa",
+            "ob"
+    );
+
+    // =========================
+    // COMMAND REGISTRY
+    // =========================
+
+    @FunctionalInterface
+    private interface CommandFactory {
+
+        LiteralArgumentBuilder<FabricClientCommandSource> build();
+    }
+
+    /*
+     * ADD NEW COMMANDS HERE.
+     *
+     * Simple command:
+     * () -> simpleCommand("name", ObbyAddonsCommands::method)
+     *
+     * Screen command:
+     * () -> screenCommand("name", ExampleScreen::new)
+     *
+     * Command with arguments:
+     * ObbyAddonsCommands::buildExampleCommand
+     */
+
+    private static final List<CommandFactory> COMMANDS = List.of(
+
+            () -> screenCommand(
+                    "hud",
+                    HudEditorScreen::new
+            ),
+
+            () -> simpleCommand(
+                    "loot",
+                    ObbyAddonsCommands::openLootScreen
+            ),
+
+            () -> simpleCommand(
+                    "test",
+                    ObbyAddonsCommands::testCommand
+            ),
+
+            ObbyAddonsCommands::buildCalculatorCommand,
+
+            ObbyAddonsCommands::buildFishingPetCommand,
+
+            ObbyAddonsCommands::buildHelpCommand
+    );
+
+    // =========================
+    // COMMAND REGISTRATION
+    // =========================
+
     public static void register() {
 
         ClientCommandRegistrationCallback.EVENT.register(
                 (dispatcher, buildContext) -> {
 
-                    dispatcher.register(
-                            buildRootCommand("obbyaddons")
-                    );
+                    for (String alias : ALIASES) {
 
-                    dispatcher.register(
-                            buildRootCommand("oa")
-                    );
-
-                    dispatcher.register(
-                            buildRootCommand("ob")
-                    );
+                        dispatcher.register(
+                                buildRootCommand(alias)
+                        );
+                    }
                 }
         );
     }
 
-    private static LiteralArgumentBuilder<FabricClientCommandSource> buildRootCommand(
-        String name
+    private static LiteralArgumentBuilder<FabricClientCommandSource>
+    buildRootCommand(String name) {
+
+        var root = ClientCommands.literal(name)
+
+                .executes(context ->
+                        openScreen(ObbyAddonsScreen::new)
+                );
+
+        for (CommandFactory command : COMMANDS) {
+
+            root.then(command.build());
+        }
+
+        return root;
+    }
+
+    // =========================
+    // COMMAND BUILDERS
+    // =========================
+
+    private static LiteralArgumentBuilder<FabricClientCommandSource>
+    simpleCommand(
+            String name,
+            IntSupplier action
     ) {
 
         return ClientCommands.literal(name)
 
-                .executes(
-                        context ->
-                                openMainScreen()
-                )
-
-                .then(
-                        ClientCommands.literal("hud")
-                                .executes(
-                                        context ->
-                                                openHudEditor()
-                                )
-                )
-
-                .then(
-                        ClientCommands.literal("loot")
-                                .executes(
-                                        context ->
-                                                openLootScreen()
-                                )
-                )
-
-                .then(
-                        ClientCommands.literal("test")
-                                .executes(
-                                        context ->
-                                                testCommand()
-                                )
-                )
-
-                .then(
-                        ClientCommands.literal("calc")
-                                .then(
-                                        ClientCommands.argument(
-                                                        "expression",
-                                                        StringArgumentType.greedyString()
-                                                )
-                                                .executes(
-                                                        context ->
-                                                                calculateCommand(
-                                                                        StringArgumentType.getString(
-                                                                                context,
-                                                                                "expression"
-                                                                        )
-                                                                )
-                                                )
-                                )
+                .executes(context ->
+                        action.getAsInt()
                 );
     }
 
+    private static LiteralArgumentBuilder<FabricClientCommandSource>
+    screenCommand(
+            String name,
+            Supplier<? extends Screen> screen
+    ) {
+
+        return simpleCommand(
+                name,
+                () -> openScreen(screen)
+        );
+    }
+
     // =========================
-    // MAIN SCREEN
+    // SHARED SCREEN HANDLER
     // =========================
 
-    private static int openMainScreen() {
+    private static int openScreen(
+            Supplier<? extends Screen> screen
+    ) {
 
         Minecraft minecraft =
                 Minecraft.getInstance();
 
         minecraft.execute(
-                () ->
-                        minecraft.setScreenAndShow(
-                                new ObbyAddonsScreen()
-                        )
+                () -> minecraft.setScreenAndShow(
+                        screen.get()
+                )
         );
 
         return 1;
     }
 
     // =========================
-    // HUD EDITOR
+    // SHARED MESSAGE HANDLER
     // =========================
 
-    private static int openHudEditor() {
+    private static void sendMessage(String message) {
 
         Minecraft minecraft =
                 Minecraft.getInstance();
 
         minecraft.execute(
-                () ->
-                        minecraft.setScreenAndShow(
-                                new HudEditorScreen()
+                () -> minecraft.gui
+                        .hud
+                        .getChat()
+                        .addClientSystemMessage(
+                                Component.literal(
+                                        PREFIX + message
+                                )
                         )
         );
+    }
+
+    private static int success(String message) {
+
+        sendMessage(message);
 
         return 1;
+    }
+
+    private static int failure(String message) {
+
+        sendMessage(message);
+
+        return 0;
     }
 
     // =========================
@@ -139,19 +215,11 @@ public final class ObbyAddonsCommands {
 
     private static int openLootScreen() {
 
-        Minecraft minecraft =
-                Minecraft.getInstance();
-
         PriceProvider.refreshNow();
 
-        minecraft.execute(
-                () ->
-                        minecraft.setScreenAndShow(
-                                new DungeonLootScreen()
-                        )
+        return openScreen(
+                DungeonLootScreen::new
         );
-
-        return 1;
     }
 
     // =========================
@@ -160,34 +228,46 @@ public final class ObbyAddonsCommands {
 
     private static int testCommand() {
 
-        Minecraft minecraft =
-                Minecraft.getInstance();
-
-        minecraft.execute(
-                () ->
-                        minecraft.gui
-                                .hud
-                                .getChat()
-                                .addClientSystemMessage(
-                                        Component.literal(
-                                                "[ObbyAddons] Commands are working!"
-                                        )
-                                )
+        return success(
+                "Commands are working!"
         );
-
-        return 1;
     }
 
     // =========================
     // CALCULATOR COMMAND
     // =========================
 
+    private static LiteralArgumentBuilder<FabricClientCommandSource>
+    buildCalculatorCommand() {
+
+        return ClientCommands.literal("calc")
+
+                .executes(context ->
+                        failure(
+                                "Usage: /oa calc <expression>"
+                        )
+                )
+
+                .then(
+                        ClientCommands.argument(
+                                "expression",
+                                StringArgumentType.greedyString()
+                        )
+
+                        .executes(context ->
+                                calculateCommand(
+                                        StringArgumentType.getString(
+                                                context,
+                                                "expression"
+                                        )
+                                )
+                        )
+                );
+    }
+
     private static int calculateCommand(
             String expression
     ) {
-
-        Minecraft minecraft =
-                Minecraft.getInstance();
 
         try {
 
@@ -196,58 +276,128 @@ public final class ObbyAddonsCommands {
                             expression
                     );
 
-            String formattedResult =
-                    formatNumber(
-                            result
-                    );
-
-            minecraft.execute(
-                    () ->
-                            minecraft.gui
-                                    .hud
-                                    .getChat()
-                                    .addClientSystemMessage(
-                                            Component.literal(
-                                                    "[ObbyAddons] "
-                                                            + expression
-                                                            + " = "
-                                                            + formattedResult
-                                            )
-                                    )
+            return success(
+                    expression + " = " + formatNumber(result)
             );
-
-            return 1;
 
         } catch (IllegalArgumentException exception) {
 
-            minecraft.execute(
-                    () ->
-                            minecraft.gui
-                                    .hud
-                                    .getChat()
-                                    .addClientSystemMessage(
-                                            Component.literal(
-                                                    "[ObbyAddons] Invalid calculation."
-                                            )
-                                    )
+            return failure(
+                    "Invalid calculation."
             );
-
-            return 0;
         }
     }
 
-    private static String formatNumber(
-            double value
-    ) {
+    private static String formatNumber(double value) {
 
-        if (value == Math.rint(value)) {
+        if (Double.isFinite(value)
+                && value == Math.rint(value)
+                && value >= -0x1p63
+                && value < 0x1p63) {
+
             return Long.toString(
                     (long) value
             );
         }
 
-        return Double.toString(
-                value
+        return Double.toString(value);
+    }
+
+    // =========================
+    // FISHING PET COMMAND
+    // =========================
+
+    private static LiteralArgumentBuilder<FabricClientCommandSource>
+    buildFishingPetCommand() {
+
+        return ClientCommands.literal("fishingpet")
+
+                .executes(context ->
+                        showFishingPetSlot()
+                )
+
+                .then(
+                        ClientCommands.argument(
+                                "slot",
+                                IntegerArgumentType.integer(1, 9)
+                        )
+
+                        .executes(context ->
+                                setFishingPetSlot(
+                                        IntegerArgumentType.getInteger(
+                                                context,
+                                                "slot"
+                                        )
+                                )
+                        )
+                );
+    }
+
+    private static int showFishingPetSlot() {
+
+        sendMessage(
+                "Current fishing pet slot: "
+                        + ObbyConfig.get().fishingPetSlot
         );
+
+        sendMessage(
+                "Usage: /oa fishingpet <1-9>"
+        );
+
+        return 1;
+    }
+
+    private static int setFishingPetSlot(int slot) {
+
+        if (slot < 1 || slot > 9) {
+
+            return failure(
+                    "Pet slot must be between 1 and 9."
+            );
+        }
+
+        ObbyConfig.get().fishingPetSlot = slot;
+
+        ObbyConfig.save();
+
+        return success(
+                "Fishing pet set to slot " + slot + "."
+        );
+    }
+
+    // =========================
+    // HELP COMMAND
+    // =========================
+
+    private static LiteralArgumentBuilder<FabricClientCommandSource>
+    buildHelpCommand() {
+
+        return simpleCommand(
+                "help",
+                ObbyAddonsCommands::showHelp
+        );
+    }
+
+    private static int showHelp() {
+
+        sendMessage("Available commands:");
+
+        sendMessage("/oa - Open ObbyAddons");
+
+        sendMessage("/oa hud - Open HUD editor");
+
+        sendMessage("/oa loot - Open dungeon loot tracker");
+
+        sendMessage("/oa test - Test command registration");
+
+        sendMessage("/oa calc <expression> - Calculator");
+
+        sendMessage("/oa fishingpet - Show fishing pet slot");
+
+        sendMessage("/oa fishingpet <1-9> - Set fishing pet");
+
+        sendMessage("/oa help - Show available commands");
+
+        return 1;
     }
 }
