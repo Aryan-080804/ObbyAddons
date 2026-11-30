@@ -161,6 +161,12 @@ public final class ObbyConfig {
 
     public boolean petMenuKeybindsEnabled = false;
 
+    public int fishingPetOpenMinMs = 100;
+    public int fishingPetOpenMaxMs = 250;
+
+    public int fishingPetSwapMinMs = 100;
+    public int fishingPetSwapMaxMs = 300;
+
 
     private ObbyConfig() {
     }

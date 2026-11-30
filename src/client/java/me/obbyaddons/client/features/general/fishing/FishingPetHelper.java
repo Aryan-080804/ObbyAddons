@@ -1,4 +1,3 @@
-
 package me.obbyaddons.client.features.general.fishing;
 
 import me.obbyaddons.client.config.ObbyConfig;
@@ -6,17 +5,21 @@ import me.obbyaddons.client.config.ObbyConfig;
 import com.mojang.blaze3d.platform.InputConstants;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.FishingRodItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemLore;
 
 import java.util.regex.Pattern;
+import java.util.concurrent.ThreadLocalRandom;
 
 public final class FishingPetHelper {
 
@@ -26,14 +29,7 @@ public final class FishingPetHelper {
 
     private static final int MENU_TIMEOUT = 40;
     private static final int CLICK_COOLDOWN = 10;
-
-    /*
-     * Pet menu positions based on the standard
-     * Hypixel SkyBlock Pets menu layout.
-     *
-     * Reference:
-     * https://github.com/odtheking/Odin
-     */
+    private static final int CAST_TIMEOUT = 40;
 
     private static final int[] PET_SLOTS = {
             10, 11, 12, 13, 14, 15, 16, 19, 20
@@ -51,8 +47,14 @@ public final class FishingPetHelper {
     private static boolean wasFishing = false;
     private static boolean pendingSelection = false;
 
+    private static int castWindow = 0;
     private static int timeout = 0;
     private static int cooldown = 0;
+
+    private static long openAt = -1;
+    private static long selectAt = -1;
+
+    private static AbstractContainerScreen<?> selectionScreen;
 
     private static Object previousLevel;
 
@@ -60,10 +62,68 @@ public final class FishingPetHelper {
     }
 
     // =========================
+    // DELAY MANAGEMENT
+    // =========================
+
+    private static long deadline(int min, int max) {
+
+        int lo = Math.max(0, Math.min(1000, min));
+        int hi = Math.max(lo, Math.min(1000, max));
+
+        return System.nanoTime()
+                + ThreadLocalRandom.current()
+                .nextInt(lo, hi + 1) * 1_000_000L;
+    }
+
+    private static void cancelPending() {
+
+        openAt = -1;
+        selectAt = -1;
+
+        selectionScreen = null;
+        pendingSelection = false;
+    }
+
+    // =========================
     // INITIALIZATION
     // =========================
 
     public static void init() {
+
+        UseItemCallback.EVENT.register((player, level, hand) -> {
+
+            Minecraft mc = Minecraft.getInstance();
+
+            if (player != mc.player
+                    || player.isSpectator()
+                    || !ObbyConfig.get().fishingPetHelperEnabled) {
+
+                return InteractionResult.PASS;
+            }
+
+            if (!(player.getItemInHand(hand).getItem()
+                    instanceof FishingRodItem)) {
+
+                return InteractionResult.PASS;
+            }
+
+            // Existing bobber means the player is reeling.
+
+            if (mc.player.fishing != null) {
+
+                castWindow = 0;
+
+                cancelPending();
+
+            } else {
+
+                // Wait for confirmation of a new cast.
+
+                castWindow = CAST_TIMEOUT;
+            }
+
+            return InteractionResult.PASS;
+        });
 
         ClientTickEvents.END_CLIENT_TICK.register(
                 FishingPetHelper::tick
@@ -104,56 +164,117 @@ public final class FishingPetHelper {
                 mc.player.fishing != null;
 
         boolean newCast =
-                fishing && !wasFishing;
+                fishing
+                        && !wasFishing
+                        && castWindow > 0;
 
         wasFishing = fishing;
 
+        if (newCast) {
+
+            castWindow = 0;
+
+        } else if (castWindow > 0) {
+
+            castWindow--;
+        }
+
         if (!ObbyConfig.get().fishingPetHelperEnabled) {
 
-            pendingSelection = false;
+            castWindow = 0;
+
+            cancelPending();
 
             return;
         }
 
-        if (
-                newCast
-                        && mc.gui.screen() == null
-                        && mc.getConnection() != null
-                        && cooldown == 0
-                        && !pendingSelection
-        ) {
+        if (!fishing) {
 
-            openPetMenu(mc);
+            cancelPending();
+
+            return;
+        }
+
+        ObbyConfig config = ObbyConfig.get();
+
+        // Schedule the menu opening once per cast.
+
+        if (newCast
+                && mc.gui.screen() == null
+                && !pendingSelection) {
+
+            openAt = deadline(
+                    config.fishingPetOpenMinMs,
+                    config.fishingPetOpenMaxMs
+            );
+        }
+
+        // Wait for the configured opening delay.
+
+        if (openAt != -1) {
+
+            if (mc.gui.screen() != null
+                    || mc.getConnection() == null) {
+
+                cancelPending();
+
+            } else if (System.nanoTime() - openAt >= 0
+                    && cooldown == 0) {
+
+                openAt = -1;
+
+                openPetMenu(mc);
+            }
         }
 
         if (!pendingSelection) {
             return;
         }
 
-        if (--timeout <= 0 || !fishing) {
+        if (--timeout <= 0) {
 
-            pendingSelection = false;
+            cancelPending();
 
             return;
         }
 
-        if (
-                mc.gui.screen()
-                        instanceof AbstractContainerScreen<?> screen
-        ) {
+        if (mc.gui.screen()
+                instanceof AbstractContainerScreen<?> screen) {
 
-            if (!isPetMenu(screen)) {
+            if (!isPetMenu(screen)
+                    || (selectionScreen != null
+                    && selectionScreen != screen)) {
 
-                pendingSelection = false;
+                cancelPending();
 
                 return;
             }
 
-            handleAutomaticSelection(mc, screen);
+            // Schedule the selection once the menu opens.
 
-        } else if (mc.gui.screen() != null) {
+            if (selectionScreen == null) {
 
-            pendingSelection = false;
+                selectionScreen = screen;
+
+                selectAt = deadline(
+                        config.fishingPetSwapMinMs,
+                        config.fishingPetSwapMaxMs
+                );
+
+                timeout = MENU_TIMEOUT;
+            }
+
+            // Wait for the configured selection delay.
+
+            if (System.nanoTime() - selectAt >= 0) {
+
+                handleAutomaticSelection(mc, screen);
+            }
+
+        } else if (mc.gui.screen() != null
+                || selectionScreen != null) {
+
+            cancelPending();
         }
     }
 
@@ -219,7 +340,7 @@ public final class FishingPetHelper {
 
         if (isPetEquipped(slot.getItem())) {
 
-            pendingSelection = false;
+            cancelPending();
 
             closePetMenu(mc, screen);
 
@@ -228,7 +349,7 @@ public final class FishingPetHelper {
 
         if (selectPet(mc, screen, slot)) {
 
-            pendingSelection = false;
+            cancelPending();
         }
     }
 
@@ -262,9 +383,6 @@ public final class FishingPetHelper {
         Slot slot =
                 getPetSlot(screen, petNumber);
 
-        // Cancel vanilla hotbar swapping even when
-        // the selected pet position is empty.
-
         if (slot == null || !slot.hasItem()) {
             return true;
         }
@@ -275,7 +393,7 @@ public final class FishingPetHelper {
 
         // Manual selection takes priority.
 
-        pendingSelection = false;
+        cancelPending();
 
         if (isPetEquipped(slot.getItem())) {
 
@@ -337,10 +455,9 @@ public final class FishingPetHelper {
             int petNumber
     ) {
 
-        if (
-                petNumber < 1
-                        || petNumber > PET_SLOTS.length
-        ) {
+        if (petNumber < 1
+                || petNumber > PET_SLOTS.length) {
+
             return null;
         }
 
@@ -357,11 +474,10 @@ public final class FishingPetHelper {
         Minecraft mc =
                 Minecraft.getInstance();
 
-        if (
-                mc.player != null
-                        && slot.container
-                        == mc.player.getInventory()
-        ) {
+        if (mc.player != null
+                && slot.container
+                == mc.player.getInventory()) {
+
             return null;
         }
 
@@ -382,9 +498,6 @@ public final class FishingPetHelper {
 
         String name =
                 stack.getHoverName().getString();
-
-        // Standard SkyBlock pet names begin
-        // with a level indicator.
 
         return name.matches(
                 ".*\\[Lvl\\s+\\d+\\].*"
@@ -439,11 +552,10 @@ public final class FishingPetHelper {
             Slot slot
     ) {
 
-        if (
-                mc.player == null
-                        || mc.gameMode == null
-                        || cooldown > 0
-        ) {
+        if (mc.player == null
+                || mc.gameMode == null
+                || cooldown > 0) {
+
             return false;
         }
 
@@ -498,7 +610,9 @@ public final class FishingPetHelper {
 
         wasFishing = false;
 
-        pendingSelection = false;
+        cancelPending();
+
+        castWindow = 0;
 
         timeout = 0;
 

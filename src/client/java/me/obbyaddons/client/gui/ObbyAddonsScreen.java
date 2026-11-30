@@ -102,7 +102,10 @@ public final class ObbyAddonsScreen extends Screen {
                             ObbyAddonsScreen::terminatorWindow
                     ),
 
-                    feature("Fishing Pet Helper"),
+                    feature(
+                            "Fishing Pet Helper",
+                            ObbyAddonsScreen::fishingWindow
+                     ),
 
                     feature("Pet Menu Keybinds")
 
@@ -879,6 +882,30 @@ public final class ObbyAddonsScreen extends Screen {
                 window::isDragging,
                 window::dragTo,
                 window::stopDragging
+        );
+    }
+    private static SettingsWindow fishingWindow(
+            int width,
+            int height
+    ) {
+
+        var window = new FishingPetHelperSettingsWindow(
+                (width - 240) / 2,
+                (height - 140) / 2
+        );
+
+        return new SettingsWindow(
+                window::render,
+                window::isCloseButtonHovered,
+                window::isHeaderHovered,
+                window::handleClick,
+                window::startDragging,
+                window::isDragging,
+                window::dragTo,
+                window::stopDragging,
+                window::isSliderDragging,
+                window::dragSlider,
+                window::stopSliderDragging
         );
     }
 }
