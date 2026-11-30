@@ -411,6 +411,10 @@ public final class FishingPetHelper {
     // KEY MAPPING
     // =========================
 
+    public static boolean usesPetMenuKey(int key) {
+        return getPetNumber(key) != -1;
+    }
+
     private static int getPetNumber(int key) {
 
         return switch (key) {

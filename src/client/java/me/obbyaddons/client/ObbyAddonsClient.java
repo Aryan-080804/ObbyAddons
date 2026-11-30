@@ -44,10 +44,14 @@ import me.obbyaddons.client.features.general.pearltrajectory.PearlTrajectoryRend
 
 import me.obbyaddons.client.util.ServerTickTracker;
 
+import me.obbyaddons.client.features.general.lootshare.LootshareDetection;
+import me.obbyaddons.client.features.general.lootshare.LootshareTracker;
 import me.obbyaddons.feature.FeatureManager;
+import me.obbyaddons.client.features.general.keybinds.CommandKeybindsFeature;
 
 
 import me.obbyaddons.client.features.general.fishing.FishingPetHelper;
+import me.obbyaddons.client.features.general.fishing.hotspot.FishingHotspotLocator;
 import me.obbyaddons.client.features.general.fishing.FishingPetHelperFeature;
 import me.obbyaddons.client.features.general.fishing.PetMenuKeybindsFeature;
 
@@ -233,6 +237,7 @@ public class ObbyAddonsClient implements ClientModInitializer {
         PearlTrajectoryRenderer.init();
 
         FishingPetHelper.init();
+        FishingHotspotLocator.init();
 
         /*
          * Run tracking stays active even if the HUD
@@ -246,6 +251,8 @@ public class ObbyAddonsClient implements ClientModInitializer {
          */
         DungeonRunTracker.init();
         DungeonRunTrackerHud.init();
+        LootshareDetection.init();
+        LootshareTracker.init();
 
         /*
          * Start the live market price cache.
@@ -293,6 +300,10 @@ public class ObbyAddonsClient implements ClientModInitializer {
                     FeatureManager.register(
                             new TerminalClickTimerFeature()
                     );
+
+                    FeatureManager.register(new LootshareTracker());
+                    FeatureManager.register(new FishingHotspotLocator());
+                    FeatureManager.register(new CommandKeybindsFeature());
 
                     FeatureManager.register(
                             new DungeonRunTrackerFeature()

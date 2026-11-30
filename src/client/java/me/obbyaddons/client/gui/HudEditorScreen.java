@@ -32,6 +32,11 @@ public final class HudEditorScreen extends Screen {
     private static final String CLICK_PROT_PREVIEW_TEXT =
             "400ms";
 
+    private static final String[] LOOTSHARE_PREVIEW = {
+            "Lootshare Tracker · Session",
+            "No confirmed drops"
+    };
+
     private static final String[] DUNGEON_RUN_TRACKER_PREVIEW = {
             "M7",
             "Runs: 8",
@@ -59,6 +64,7 @@ public final class HudEditorScreen extends Screen {
     private boolean draggingLbTimer = false;
     private boolean draggingExplosiveArrow = false;
     private boolean draggingClickProt = false;
+    private boolean draggingLootshare;
     private boolean draggingDungeonRunTracker = false;
 
     private double dragOffsetX;
@@ -161,6 +167,10 @@ public final class HudEditorScreen extends Screen {
                 mouseY,
                 draggingDungeonRunTracker
         );
+
+        ObbyConfig config = ObbyConfig.get();
+        drawMultiLinePreview(graphics, LOOTSHARE_PREVIEW, config.lootshareX, config.lootshareY,
+                config.lootshareScale, config.lootshareColor, mouseX, mouseY, draggingLootshare);
 
         drawHelpText(
                 graphics
@@ -457,6 +467,19 @@ public final class HudEditorScreen extends Screen {
         );
     }
 
+    private boolean isLootshareHovered(double mouseX, double mouseY) {
+        ObbyConfig config = ObbyConfig.get();
+        return isInside(mouseX, mouseY, config.lootshareX, config.lootshareY,
+                getMultiLineScaledWidth(LOOTSHARE_PREVIEW, config.lootshareScale),
+                getMultiLineScaledHeight(LOOTSHARE_PREVIEW, config.lootshareScale));
+    }
+
+    private void clampLootsharePosition() {
+        ObbyConfig config = ObbyConfig.get();
+        config.lootshareX = clampX(config.lootshareX, getMultiLineScaledWidth(LOOTSHARE_PREVIEW, config.lootshareScale));
+        config.lootshareY = clampY(config.lootshareY, getMultiLineScaledHeight(LOOTSHARE_PREVIEW, config.lootshareScale));
+    }
+
     private boolean isDungeonRunTrackerHovered(
             double mouseX,
             double mouseY
@@ -536,7 +559,13 @@ public final class HudEditorScreen extends Screen {
             boolean doubleClick
     ) {
         if (event.button() != 1) {
-            return super.mouseClicked(
+            if (isLootshareHovered(event.x(), event.y())) {
+            draggingLootshare = true;
+            setDragOffset(event.x(), event.y(), ObbyConfig.get().lootshareX, ObbyConfig.get().lootshareY);
+            return true;
+        }
+
+        return super.mouseClicked(
                     event,
                     doubleClick
             );
@@ -757,6 +786,13 @@ public final class HudEditorScreen extends Screen {
             return true;
         }
 
+        if (draggingLootshare) {
+            ObbyConfig.get().lootshareX = newX;
+            ObbyConfig.get().lootshareY = newY;
+            clampLootsharePosition();
+            return true;
+        }
+
         return super.mouseDragged(
                 event,
                 dragX,
@@ -823,6 +859,12 @@ public final class HudEditorScreen extends Screen {
 
             saveDungeonRunTrackerLayout();
 
+            return true;
+        }
+
+        if (draggingLootshare) {
+            draggingLootshare = false;
+            ObbyConfig.save();
             return true;
         }
 
@@ -940,6 +982,13 @@ public final class HudEditorScreen extends Screen {
             clampDungeonRunTrackerPosition();
             saveDungeonRunTrackerLayout();
 
+            return true;
+        }
+
+        if (isLootshareHovered(mouseX, mouseY)) {
+            ObbyConfig.get().lootshareScale = clampScale(ObbyConfig.get().lootshareScale + change);
+            clampLootsharePosition();
+            ObbyConfig.save();
             return true;
         }
 

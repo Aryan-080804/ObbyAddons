@@ -2,6 +2,8 @@ package me.obbyaddons.client.config;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.annotations.JsonAdapter;
+import me.obbyaddons.keybinds.CommandBinding;
 import net.fabricmc.loader.api.FabricLoader;
 
 import java.io.IOException;
@@ -9,6 +11,8 @@ import java.io.Reader;
 import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 
 public final class ObbyConfig {
 
@@ -123,6 +127,36 @@ public final class ObbyConfig {
     // =========================
     // DUNGEON RUN TRACKER
     // =========================
+
+    public boolean commandKeybindsEnabled = false;
+    @JsonAdapter(CommandBinding.ListReader.class)
+    public List<CommandBinding> commandKeybinds = new ArrayList<>();
+
+    public boolean fishingHotspotEnabled = false;
+    public boolean fishingHotspotWaypoint = true;
+    public boolean fishingHotspotDistance = true;
+    public int fishingHotspotTextSize = 120;
+
+    public int getFishingHotspotTextSize() {
+        return Math.clamp(fishingHotspotTextSize, 50, 250);
+    }
+
+    public boolean fishingHotspotGuidingLine = false;
+    public boolean fishingHotspotDebug = false;
+    public int fishingHotspotWaypointColor = 0xFFF0A3FF;
+    public int fishingHotspotGuideColor = 0xFFF0A3FF;
+
+    public boolean lootshareEnabled = false;
+    public boolean lootshareDebug = false;
+    public boolean lootshareHudEnabled = true;
+    public boolean lootshareLifetime = false;
+    public boolean lootshareShowValues = true;
+    public boolean lootshareShowRate = true;
+    public boolean lootshareShowDuration = true;
+    public int lootshareX = 170;
+    public int lootshareY = 120;
+    public float lootshareScale = 1.0f;
+    public int lootshareColor = 0xFFFFFFFF;
 
     public boolean dungeonRunTrackerEnabled = true;
     public boolean dungeonRunTrackerHudEnabled = true;

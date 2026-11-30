@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.Locale;
 import java.util.function.BooleanSupplier;
 import java.util.function.DoubleConsumer;
+import java.util.function.Function;
 
 public final class ObbyAddonsScreen extends Screen {
 
@@ -49,8 +50,13 @@ public final class ObbyAddonsScreen extends Screen {
     private record Entry(
             String name,
             String alias,
-            WindowFactory settings
-    ) {}
+            WindowFactory settings,
+            Function<Screen, Screen> settingsScreen
+    ) {
+        private Entry(String name, String alias, WindowFactory settings) {
+            this(name, alias, settings, null);
+        }
+    }
 
     @FunctionalInterface
     private interface WindowFactory {
@@ -107,7 +113,13 @@ public final class ObbyAddonsScreen extends Screen {
                             ObbyAddonsScreen::fishingWindow
                      ),
 
-                    feature("Pet Menu Keybinds")
+                    feature("Pet Menu Keybinds"),
+
+                    feature("Lootshare Tracker"),
+
+                    feature("Fishing Hotspot Locator", ObbyAddonsScreen::hotspotWindow),
+
+                    new Entry("Command Keybinds", "", null, CommandKeybindsScreen::new)
 
             )),
 
@@ -388,6 +400,11 @@ public final class ObbyAddonsScreen extends Screen {
             }
 
             // Right click: open settings.
+
+            if (button == 3 && row.entry().settingsScreen() != null && minecraft != null) {
+                minecraft.setScreenAndShow(row.entry().settingsScreen().apply(this));
+                return true;
+            }
 
             if (
                     button == 3
@@ -884,6 +901,12 @@ public final class ObbyAddonsScreen extends Screen {
                 window::stopDragging
         );
     }
+    private static SettingsWindow hotspotWindow(int width, int height) {
+        var window = new FishingHotspotSettingsWindow(width, height);
+        return new SettingsWindow(window::render, window::isCloseButtonHovered, window::isHeaderHovered,
+                window::handleClick, window::startDragging, window::isDragging, window::dragTo, window::stopDragging);
+    }
+
     private static SettingsWindow fishingWindow(
             int width,
             int height

@@ -6,6 +6,8 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 
 import me.obbyaddons.client.config.ObbyConfig;
+import me.obbyaddons.client.features.general.lootshare.LootshareTracker;
+import me.obbyaddons.client.features.general.lootshare.LootshareDetection;
 import me.obbyaddons.client.features.dungeon.tracker.PriceProvider;
 
 import me.obbyaddons.client.gui.DungeonLootScreen;
@@ -85,6 +87,8 @@ public final class ObbyAddonsCommands {
             ObbyAddonsCommands::buildCalculatorCommand,
 
             ObbyAddonsCommands::buildFishingPetCommand,
+            ObbyAddonsCommands::buildLootshareCommand,
+            ObbyAddonsCommands::buildHotspotCommand,
 
             ObbyAddonsCommands::buildHelpCommand
     );
@@ -177,6 +181,72 @@ public final class ObbyAddonsCommands {
     // =========================
     // SHARED MESSAGE HANDLER
     // =========================
+
+    private static LiteralArgumentBuilder<FabricClientCommandSource> buildHotspotCommand() {
+        return simpleCommand("hotspot", () -> {
+            sendMessage("Fishing Hotspot Locator settings are under General. Use /oa hotspot debug to toggle logging.");
+            return 1;
+        }).then(simpleCommand("debug", () -> {
+            ObbyConfig config = ObbyConfig.get();
+            config.fishingHotspotDebug = !config.fishingHotspotDebug;
+            ObbyConfig.save();
+            sendMessage("Hotspot debug " + (config.fishingHotspotDebug ? "enabled." : "disabled."));
+            return 1;
+        }));
+    }
+
+    private static LiteralArgumentBuilder<FabricClientCommandSource> buildLootshareCommand() {
+        return ClientCommands.literal("lootshare")
+                .executes(context -> {
+                    sendMessage("Lootshare attribution awaits verification. Settings: debug, hud, session, lifetime, values, rate, duration, color <RRGGBB>, reset.");
+                    return 1;
+                })
+                .then(simpleCommand("debug", () -> {
+                    ObbyConfig config = ObbyConfig.get();
+                    config.lootshareDebug = !config.lootshareDebug;
+                    LootshareDetection.reset();
+                    return lootshareSetting("Debug", config.lootshareDebug);
+                }))
+                .then(simpleCommand("hud", () -> lootshareSetting("HUD",
+                        ObbyConfig.get().lootshareHudEnabled ^= true)))
+                .then(simpleCommand("session", () -> {
+                    ObbyConfig.get().lootshareLifetime = false;
+                    return lootshareSetting("Lifetime view", false);
+                }))
+                .then(simpleCommand("lifetime", () -> {
+                    ObbyConfig.get().lootshareLifetime = true;
+                    return lootshareSetting("Lifetime view", true);
+                }))
+                .then(simpleCommand("values", () -> lootshareSetting("Item values",
+                        ObbyConfig.get().lootshareShowValues ^= true)))
+                .then(simpleCommand("rate", () -> lootshareSetting("Value per hour",
+                        ObbyConfig.get().lootshareShowRate ^= true)))
+                .then(simpleCommand("duration", () -> lootshareSetting("Session duration",
+                        ObbyConfig.get().lootshareShowDuration ^= true)))
+                .then(ClientCommands.literal("color").then(ClientCommands.argument("rgb", StringArgumentType.word())
+                        .executes(context -> {
+                            String rgb = StringArgumentType.getString(context, "rgb");
+                            if (!rgb.matches("[0-9a-fA-F]{6}")) {
+                                sendMessage("Enter six hex digits, for example FFFFFF.");
+                                return 0;
+                            }
+                            ObbyConfig.get().lootshareColor = 0xFF000000 | Integer.parseInt(rgb, 16);
+                            ObbyConfig.save();
+                            sendMessage("Lootshare HUD color set.");
+                            return 1;
+                        })))
+                .then(simpleCommand("reset", () -> {
+                    LootshareTracker.resetSession();
+                    sendMessage("Lootshare session reset.");
+                    return 1;
+                }));
+    }
+
+    private static int lootshareSetting(String name, boolean enabled) {
+        ObbyConfig.save();
+        sendMessage("Lootshare " + name + (enabled ? " enabled." : " disabled."));
+        return 1;
+    }
 
     private static void sendMessage(String message) {
 
@@ -387,6 +457,8 @@ public final class ObbyAddonsCommands {
         sendMessage("/oa hud - Open HUD editor");
 
         sendMessage("/oa loot - Open dungeon loot tracker");
+        sendMessage("/oa lootshare - Show Lootshare settings and attribution status");
+        sendMessage("/oa hotspot debug - Toggle Fishing Hotspot Locator logging");
 
         sendMessage("/oa test - Test command registration");
 

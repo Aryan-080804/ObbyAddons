@@ -6,6 +6,9 @@
 		"AbstractContainerScreenMixin",
 		"ExampleClientMixin",
 		"ConnectionMixin",
+		"KeyboardHandlerMixin",
+		"MouseHandlerMixin",
+		"ClientPacketListenerMixin",
 		"GuiGraphicsExtractorMixin",
 		"ScreenMixin",
 		"EntityRenderDispatcherMixin"
