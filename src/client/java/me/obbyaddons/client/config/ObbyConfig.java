@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.annotations.JsonAdapter;
 import me.obbyaddons.keybinds.CommandBinding;
+import me.obbyaddons.lootshare.LootshareHudLayout;
 import net.fabricmc.loader.api.FabricLoader;
 
 import java.io.IOException;
@@ -20,10 +21,9 @@ public final class ObbyConfig {
             .setPrettyPrinting()
             .create();
 
-    private static final Path CONFIG_PATH =
-            FabricLoader.getInstance()
-                    .getConfigDir()
-                    .resolve("obbyaddons.json");
+    private static final class ConfigFile {
+        private static final Path PATH = FabricLoader.getInstance().getConfigDir().resolve("obbyaddons.json");
+    }
 
     private static ObbyConfig instance = new ObbyConfig();
 
@@ -148,14 +148,19 @@ public final class ObbyConfig {
 
     public boolean lootshareEnabled = false;
     public boolean lootshareDebug = false;
+    public boolean lootshareExperimental = false;
+    public boolean lootshareBalanced = false;
+    public boolean lootshareSacks = false;
+    public int lootshareWindow = 3;
+    public boolean lootshareAdvancedHud = false;
     public boolean lootshareHudEnabled = true;
     public boolean lootshareLifetime = false;
     public boolean lootshareShowValues = true;
     public boolean lootshareShowRate = true;
     public boolean lootshareShowDuration = true;
-    public int lootshareX = 170;
-    public int lootshareY = 120;
-    public float lootshareScale = 1.0f;
+    public int lootshareX = LootshareHudLayout.DEFAULT_X;
+    public int lootshareY = LootshareHudLayout.DEFAULT_Y;
+    public float lootshareScale = LootshareHudLayout.DEFAULT_SCALE;
     public int lootshareColor = 0xFFFFFFFF;
 
     public boolean dungeonRunTrackerEnabled = true;
@@ -210,12 +215,12 @@ public final class ObbyConfig {
     }
 
     public static void load() {
-        if (!Files.exists(CONFIG_PATH)) {
+        if (!Files.exists(ConfigFile.PATH)) {
             save();
             return;
         }
 
-        try (Reader reader = Files.newBufferedReader(CONFIG_PATH)) {
+        try (Reader reader = Files.newBufferedReader(ConfigFile.PATH)) {
             ObbyConfig loaded =
                     GSON.fromJson(reader, ObbyConfig.class);
 
@@ -235,11 +240,11 @@ public final class ObbyConfig {
     public static void save() {
         try {
             Files.createDirectories(
-                    CONFIG_PATH.getParent()
+                    ConfigFile.PATH.getParent()
             );
 
             try (Writer writer =
-                         Files.newBufferedWriter(CONFIG_PATH)) {
+                         Files.newBufferedWriter(ConfigFile.PATH)) {
 
                 GSON.toJson(
                         instance,

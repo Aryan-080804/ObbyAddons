@@ -23,6 +23,8 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 import java.util.List;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 
@@ -196,17 +198,38 @@ public final class ObbyAddonsCommands {
     }
 
     private static LiteralArgumentBuilder<FabricClientCommandSource> buildLootshareCommand() {
-        return ClientCommands.literal("lootshare")
+        var root = ClientCommands.literal("lootshare")
                 .executes(context -> {
-                    sendMessage("Lootshare attribution awaits verification. Settings: debug, hud, session, lifetime, values, rate, duration, color <RRGGBB>, reset.");
+                    sendMessage("Lootshare Tracker: /oa lootshare session, lifetime, hud, reset, or advanced.");
                     return 1;
                 })
-                .then(simpleCommand("debug", () -> {
-                    ObbyConfig config = ObbyConfig.get();
-                    config.lootshareDebug = !config.lootshareDebug;
+                .then(simpleCommand("status", ObbyAddonsCommands::showLootshareStatus))
+                .then(lootshareSwitch("experimental", "experimental inferred tracking",
+                        () -> ObbyConfig.get().lootshareExperimental,
+                        enabled -> ObbyConfig.get().lootshareExperimental = enabled, true))
+                .then(ClientCommands.literal("mode")
+                        .then(simpleCommand("conservative", () -> setLootshareMode(false)))
+                        .then(simpleCommand("balanced", () -> setLootshareMode(true))))
+                .then(simpleCommand("verified", () -> {
+                    ObbyConfig.get().lootshareExperimental = false;
                     LootshareDetection.reset();
-                    return lootshareSetting("Debug", config.lootshareDebug);
+                    return lootshareSetting("verified-only tracking", true);
                 }))
+                .then(lootshareSwitch("sacks", "sack diagnostics (requires debug logging)",
+                        () -> ObbyConfig.get().lootshareSacks,
+                        enabled -> ObbyConfig.get().lootshareSacks = enabled, false, false))
+                .then(ClientCommands.literal("window").then(ClientCommands.argument("ticks", IntegerArgumentType.integer(1, 10))
+                        .executes(context -> {
+                            int ticks = IntegerArgumentType.getInteger(context, "ticks");
+                            ObbyConfig.get().lootshareWindow = ticks;
+                            ObbyConfig.save();
+                            LootshareDetection.reset();
+                            sendMessage("Lootshare correlation window set to ±" + ticks + " client ticks.");
+                            return 1;
+                        })))
+                .then(lootshareSwitch("debug", "debug logging",
+                        () -> ObbyConfig.get().lootshareDebug,
+                        enabled -> ObbyConfig.get().lootshareDebug = enabled, false))
                 .then(simpleCommand("hud", () -> lootshareSetting("HUD",
                         ObbyConfig.get().lootshareHudEnabled ^= true)))
                 .then(simpleCommand("session", () -> {
@@ -240,6 +263,88 @@ public final class ObbyAddonsCommands {
                     sendMessage("Lootshare session reset.");
                     return 1;
                 }));
+        var advanced = ClientCommands.literal("advanced")
+                .executes(context -> {
+                    sendMessage("Advanced Lootshare: status, debug, experimental, verified, window, sacks, overlay.");
+                    sendMessage("Debug logs contain structured replay events, packet diagnostics, and attribution decisions.");
+                    return showLootshareStatus();
+                })
+                .then(simpleCommand("overlay", () -> lootshareSetting("advanced HUD",
+                        ObbyConfig.get().lootshareAdvancedHud ^= true)));
+        for (var node : root.getArguments()) {
+            if (List.of("status", "experimental", "mode", "verified", "window", "sacks", "debug",
+                    "values", "rate", "duration").contains(node.getName())) {
+                advanced.then(node);
+            }
+        }
+        return root.then(advanced);
+
+    }
+
+    private static LiteralArgumentBuilder<FabricClientCommandSource> lootshareSwitch(
+            String command, String label, BooleanSupplier current, Consumer<Boolean> set, boolean enableByDefault) {
+        return lootshareSwitch(command, label, current, set, enableByDefault, true);
+    }
+
+    private static LiteralArgumentBuilder<FabricClientCommandSource> lootshareSwitch(
+            String command, String label, BooleanSupplier current, Consumer<Boolean> set, boolean enableByDefault,
+            boolean resetAttribution) {
+        return simpleCommand(command, () -> setLootshareSwitch(label, current, set,
+                enableByDefault || !current.getAsBoolean(), resetAttribution))
+                .then(simpleCommand("enable", () -> setLootshareSwitch(label, current, set, true, resetAttribution)))
+                .then(simpleCommand("disable", () -> setLootshareSwitch(label, current, set, false, resetAttribution)));
+    }
+
+    private static int setLootshareSwitch(String label, BooleanSupplier current, Consumer<Boolean> set,
+                                          boolean enabled, boolean resetAttribution) {
+        if (current.getAsBoolean() != enabled) {
+            set.accept(enabled);
+            if (resetAttribution) {
+                LootshareDetection.reset();
+            }
+        }
+        return lootshareSetting(label, enabled);
+    }
+
+    private static int setLootshareMode(boolean balanced) {
+        ObbyConfig config = ObbyConfig.get();
+        if (config.lootshareBalanced != balanced) {
+            config.lootshareBalanced = balanced;
+            ObbyConfig.save();
+            LootshareDetection.reset();
+        }
+        sendMessage("Lootshare attribution mode set to " + (balanced ? "Balanced" : "Conservative") + ".");
+        if (balanced && !config.lootshareExperimental) {
+            sendMessage("Use /oa lootshare experimental enable to activate Balanced inference.");
+        }
+        return 1;
+    }
+
+    private static int showLootshareStatus() {
+        ObbyConfig config = ObbyConfig.get();
+        boolean captureReady = config.lootshareEnabled && config.lootshareExperimental
+                && config.lootshareDebug;
+        sendMessage("Lootshare tracker " + onOff(config.lootshareEnabled)
+                + " | Experimental " + onOff(config.lootshareExperimental) + " | Sack diagnostics " + onOff(config.lootshareSacks)
+                + " | Debug " + onOff(config.lootshareDebug) + " | HUD " + onOff(config.lootshareHudEnabled)
+                + (config.lootshareAdvancedHud ? " (advanced)" : " (normal)"));
+        sendMessage("Mode " + (config.lootshareExperimental ? "experimental" : "verified-only")
+                + " | Attribution " + (config.lootshareBalanced
+                        ? config.lootshareExperimental ? "Balanced" : "Balanced (inactive)"
+                        : "Conservative")
+                + " | Window ±" + Math.clamp(config.lootshareWindow, 1, 10) + " client ticks"
+                + " | View " + (config.lootshareLifetime ? "lifetime" : "session"));
+        sendMessage("New profits include inventory rewards only. Lifetime preserves historical sack rewards.");
+        sendMessage("HUD values " + onOff(config.lootshareShowValues) + " | Value rate " + onOff(config.lootshareShowRate)
+                + " | Duration " + onOff(config.lootshareShowDuration));
+        sendMessage(captureReady ? "Inventory capture settings are ready. Test on Hypixel SkyBlock."
+                : "Inventory capture needs tracker, experimental, and debug enabled.");
+        sendMessage("Use /oa lootshare <experimental|sacks|debug> <enable|disable>. The tracker toggle is under General.");
+        return 1;
+    }
+
+    private static String onOff(boolean enabled) {
+        return enabled ? "ON" : "OFF";
     }
 
     private static int lootshareSetting(String name, boolean enabled) {

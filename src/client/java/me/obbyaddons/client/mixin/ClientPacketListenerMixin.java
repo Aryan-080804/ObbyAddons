@@ -3,6 +3,8 @@ package me.obbyaddons.client.mixin;
 import me.obbyaddons.client.features.general.fishing.hotspot.FishingHotspotLocator;
 import me.obbyaddons.client.features.general.lootshare.LootshareDetection;
 import me.obbyaddons.client.features.general.lootshare.LootshareDetection.Update;
+import me.obbyaddons.client.features.general.lootshare.LootshareInventoryDiagnostics;
+
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.game.ClientboundContainerClosePacket;
 import net.minecraft.network.protocol.game.ClientboundContainerSetContentPacket;
@@ -14,6 +16,7 @@ import net.minecraft.network.protocol.game.ClientboundRespawnPacket;
 import net.minecraft.network.protocol.game.ClientboundSetCursorItemPacket;
 import net.minecraft.network.protocol.game.ClientboundSetPlayerInventoryPacket;
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
+import net.minecraft.network.protocol.game.ClientboundTakeItemEntityPacket;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -31,28 +34,59 @@ public class ClientPacketListenerMixin {
             target = "Lnet/minecraft/client/multiplayer/chat/ChatListener;handleSystemMessage(Lnet/minecraft/network/chat/Component;Z)V"))
     private void obbyaddons$systemChat(ClientboundSystemChatPacket packet, CallbackInfo ci) {
         FishingHotspotLocator.onSystemMessage(packet.content());
-        LootshareDetection.chat(packet.content());
     }
 
     @Inject(method = "handleSystemChat", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/multiplayer/chat/ChatListener;handleOverlay(Lnet/minecraft/network/chat/Component;)V"))
-    private void obbyaddons$lootshareOverlay(ClientboundSystemChatPacket packet, CallbackInfo ci) {
-        LootshareDetection.chat(packet.content());
+            target = "Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;Lnet/minecraft/network/PacketProcessor;)V",
+            shift = At.Shift.AFTER))
+    private void obbyaddons$lootshareSystemChat(ClientboundSystemChatPacket packet, CallbackInfo ci) {
+        // Only server packet content reaches attribution. Chat filters and mod-generated
+        // display messages run through the chat listener or HUD after this point.
+        LootshareDetection.serverSystemChat(packet.content());
+    }
+
+    @Inject(method = "handleTakeItemEntity", at = @At("RETURN"))
+    private void obbyaddons$lootsharePickup(ClientboundTakeItemEntityPacket packet, CallbackInfo ci) {
+        LootshareDetection.pickup(packet.getPlayerId());
+    }
+
+    @Inject(method = "handleContainerSetSlot", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;Lnet/minecraft/network/PacketProcessor;)V",
+            shift = At.Shift.AFTER))
+    private void obbyaddons$beforeLootshareContainerSetSlot(ClientboundContainerSetSlotPacket packet, CallbackInfo ci) {
+        LootshareInventoryDiagnostics.beforeMenuSlot(packet.getContainerId(), packet.getSlot(), packet.getItem());
     }
 
     @Inject(method = "handleContainerSetSlot", at = @At("RETURN"))
     private void obbyaddons$lootshareContainerSetSlot(ClientboundContainerSetSlotPacket packet, CallbackInfo ci) {
-        LootshareDetection.packet(Update.CONTAINER_SLOT, packet.getContainerId());
+        LootshareDetection.menuSlot(packet.getContainerId(), packet.getSlot());
+        LootshareInventoryDiagnostics.afterPacket();
+    }
+
+    @Inject(method = "handleContainerContent", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;Lnet/minecraft/network/PacketProcessor;)V",
+            shift = At.Shift.AFTER))
+    private void obbyaddons$beforeLootshareContainerContent(ClientboundContainerSetContentPacket packet, CallbackInfo ci) {
+        LootshareInventoryDiagnostics.beforeContent(packet.containerId(), packet.items());
     }
 
     @Inject(method = "handleContainerContent", at = @At("RETURN"))
     private void obbyaddons$lootshareContainerContent(ClientboundContainerSetContentPacket packet, CallbackInfo ci) {
-        LootshareDetection.packet(Update.CONTAINER_CONTENT, packet.containerId());
+        LootshareDetection.fullInventory(packet.containerId(), packet.items().size());
+        LootshareInventoryDiagnostics.afterPacket();
+    }
+
+    @Inject(method = "handleSetPlayerInventory", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;Lnet/minecraft/network/PacketProcessor;)V",
+            shift = At.Shift.AFTER))
+    private void obbyaddons$beforeLootshareSetPlayerInventory(ClientboundSetPlayerInventoryPacket packet, CallbackInfo ci) {
+        LootshareInventoryDiagnostics.beforePlayer(packet.slot(), packet.contents());
     }
 
     @Inject(method = "handleSetPlayerInventory", at = @At("RETURN"))
     private void obbyaddons$lootshareSetPlayerInventory(ClientboundSetPlayerInventoryPacket packet, CallbackInfo ci) {
-        LootshareDetection.packet(Update.PLAYER_INVENTORY, 0);
+        LootshareDetection.playerSlot(packet.slot());
+        LootshareInventoryDiagnostics.afterPacket();
     }
 
     @Inject(method = "handleSetCursorItem", at = @At("RETURN"))

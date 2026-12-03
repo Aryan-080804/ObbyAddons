@@ -1,5 +1,8 @@
 package me.obbyaddons.client.gui;
 
+import me.obbyaddons.client.features.general.lootshare.LootshareHud;
+import me.obbyaddons.lootshare.LootshareHudLayout;
+
 import me.obbyaddons.client.config.ObbyConfig;
 import me.obbyaddons.client.features.dungeon.explosivearrow.ExplosiveArrowSettings;
 import me.obbyaddons.client.features.dungeon.storm.StormSettings;
@@ -32,11 +35,6 @@ public final class HudEditorScreen extends Screen {
     private static final String CLICK_PROT_PREVIEW_TEXT =
             "400ms";
 
-    private static final String[] LOOTSHARE_PREVIEW = {
-            "Lootshare Tracker · Session",
-            "No confirmed drops"
-    };
-
     private static final String[] DUNGEON_RUN_TRACKER_PREVIEW = {
             "M7",
             "Runs: 8",
@@ -65,17 +63,27 @@ public final class HudEditorScreen extends Screen {
     private boolean draggingExplosiveArrow = false;
     private boolean draggingClickProt = false;
     private boolean draggingLootshare;
+    private boolean resizingLootshare;
+    private double resizeStartX;
+    private double resizeStartY;
+    private float resizeStartScale;
+    private final Screen parent;
     private boolean draggingDungeonRunTracker = false;
 
     private double dragOffsetX;
     private double dragOffsetY;
 
     public HudEditorScreen() {
+        this(null);
+    }
+
+    public HudEditorScreen(Screen parent) {
         super(
                 Component.literal(
                         "ObbyAddons HUD Editor"
                 )
         );
+        this.parent = parent;
     }
 
     // =========================
@@ -168,9 +176,14 @@ public final class HudEditorScreen extends Screen {
                 draggingDungeonRunTracker
         );
 
-        ObbyConfig config = ObbyConfig.get();
-        drawMultiLinePreview(graphics, LOOTSHARE_PREVIEW, config.lootshareX, config.lootshareY,
-                config.lootshareScale, config.lootshareColor, mouseX, mouseY, draggingLootshare);
+        var lootshare = LootshareHud.layout(width, height, font);
+        boolean selected = lootshare.contains(mouseX, mouseY) || draggingLootshare || resizingLootshare;
+        drawSelectionBackground(graphics, lootshare.x(), lootshare.y(), lootshare.width(), lootshare.height(), selected);
+        LootshareHud.renderPreview(graphics, font, lootshare);
+        int right = lootshare.x() + lootshare.width();
+        int bottom = lootshare.y() + lootshare.height();
+        graphics.fill(right - 8, bottom - 3, right - 1, bottom - 1, PURPLE);
+        graphics.fill(right - 3, bottom - 8, right - 1, bottom - 1, PURPLE);
 
         drawHelpText(
                 graphics
@@ -381,7 +394,7 @@ public final class HudEditorScreen extends Screen {
             GuiGraphicsExtractor graphics
     ) {
         String help =
-                "Drag to move • Scroll to resize";
+                "Drag to move • Scroll or drag the Lootshare corner to resize";
 
         graphics.text(
                 this.font,
@@ -467,17 +480,11 @@ public final class HudEditorScreen extends Screen {
         );
     }
 
-    private boolean isLootshareHovered(double mouseX, double mouseY) {
-        ObbyConfig config = ObbyConfig.get();
-        return isInside(mouseX, mouseY, config.lootshareX, config.lootshareY,
-                getMultiLineScaledWidth(LOOTSHARE_PREVIEW, config.lootshareScale),
-                getMultiLineScaledHeight(LOOTSHARE_PREVIEW, config.lootshareScale));
-    }
-
     private void clampLootsharePosition() {
+        var layout = LootshareHud.layout(width, height, font);
         ObbyConfig config = ObbyConfig.get();
-        config.lootshareX = clampX(config.lootshareX, getMultiLineScaledWidth(LOOTSHARE_PREVIEW, config.lootshareScale));
-        config.lootshareY = clampY(config.lootshareY, getMultiLineScaledHeight(LOOTSHARE_PREVIEW, config.lootshareScale));
+        config.lootshareX = layout.x();
+        config.lootshareY = layout.y();
     }
 
     private boolean isDungeonRunTrackerHovered(
@@ -559,16 +566,21 @@ public final class HudEditorScreen extends Screen {
             boolean doubleClick
     ) {
         if (event.button() != 1) {
-            if (isLootshareHovered(event.x(), event.y())) {
-            draggingLootshare = true;
-            setDragOffset(event.x(), event.y(), ObbyConfig.get().lootshareX, ObbyConfig.get().lootshareY);
-            return true;
+            return super.mouseClicked(event, doubleClick);
         }
 
-        return super.mouseClicked(
-                    event,
-                    doubleClick
-            );
+        var layout = LootshareHud.layout(width, height, font);
+        if (layout.contains(event.x(), event.y())) {
+            if (layout.onResizeHandle(event.x(), event.y())) {
+                resizingLootshare = true;
+                resizeStartScale = layout.scale();
+                resizeStartX = event.x();
+                resizeStartY = event.y();
+            } else {
+                draggingLootshare = true;
+                setDragOffset(event.x(), event.y(), layout.x(), layout.y());
+            }
+            return true;
         }
 
         if (isStormTimerHovered(
@@ -696,6 +708,18 @@ public final class HudEditorScreen extends Screen {
             double dragX,
             double dragY
     ) {
+        if (resizingLootshare) {
+            int contentWidth = LootshareHudLayout.CONTENT_WIDTH;
+            int contentHeight = LootshareHudLayout.contentHeight(font.lineHeight);
+            double dx = event.x() - resizeStartX;
+            double dy = event.y() - resizeStartY;
+            double change = (dx * contentWidth + dy * contentHeight)
+                    / (contentWidth * contentWidth + contentHeight * contentHeight);
+            ObbyConfig.get().lootshareScale = LootshareHudLayout.preferredScale(resizeStartScale + (float) change);
+            clampLootsharePosition();
+            return true;
+        }
+
         int newX =
                 (int) (
                         event.x()
@@ -862,8 +886,9 @@ public final class HudEditorScreen extends Screen {
             return true;
         }
 
-        if (draggingLootshare) {
+        if (draggingLootshare || resizingLootshare) {
             draggingLootshare = false;
+            resizingLootshare = false;
             ObbyConfig.save();
             return true;
         }
@@ -888,6 +913,13 @@ public final class HudEditorScreen extends Screen {
                 verticalAmount > 0
                         ? 0.1f
                         : -0.1f;
+
+        if (verticalAmount != 0 && LootshareHud.layout(width, height, font).contains(mouseX, mouseY)) {
+            ObbyConfig.get().lootshareScale = LootshareHudLayout.preferredScale(ObbyConfig.get().lootshareScale + change);
+            clampLootsharePosition();
+            ObbyConfig.save();
+            return true;
+        }
 
         if (isStormTimerHovered(
                 mouseX,
@@ -985,12 +1017,6 @@ public final class HudEditorScreen extends Screen {
             return true;
         }
 
-        if (isLootshareHovered(mouseX, mouseY)) {
-            ObbyConfig.get().lootshareScale = clampScale(ObbyConfig.get().lootshareScale + change);
-            clampLootsharePosition();
-            ObbyConfig.save();
-            return true;
-        }
 
         return super.mouseScrolled(
                 mouseX,
@@ -998,6 +1024,18 @@ public final class HudEditorScreen extends Screen {
                 horizontalAmount,
                 verticalAmount
         );
+    }
+
+    @Override
+    public void onClose() {
+        if (draggingLootshare || resizingLootshare) {
+            ObbyConfig.save();
+        }
+        if (parent == null) {
+            super.onClose();
+        } else {
+            minecraft.setScreenAndShow(parent);
+        }
     }
 
     private float clampScale(

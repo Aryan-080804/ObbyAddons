@@ -30,6 +30,22 @@ class LootshareHistoryTest {
     }
 
     @Test
+    void preservesInferredConfidenceAndDestinationAcrossRestarts() throws IOException {
+        Path path = directory.resolve("lootshare.json");
+        Drop inferred = new Drop("SHARD", "Shard", 2, 100L, 12.0, null,
+                LootshareCorrelation.Confidence.INFERRED, LootshareCorrelation.Kind.SACK);
+        Drop verified = new Drop("STICK", "Stick", 1, 200L, null, null);
+        LootshareHistory.save(path, List.of(inferred, verified));
+
+        var loaded = LootshareHistory.load(path);
+        LootshareStats restored = new LootshareStats(loaded.drops());
+        assertEquals(List.of(inferred, verified), restored.history());
+        assertEquals(2, restored.items(true, false).size());
+        assertEquals(1, restored.items(true, true).size());
+        assertEquals(0, restored.items(false, false).size());
+    }
+
+    @Test
     void returnsValidEntriesFromPartiallyMalformedHistory() throws IOException {
         Path path = directory.resolve("lootshare.json");
         String contents = """

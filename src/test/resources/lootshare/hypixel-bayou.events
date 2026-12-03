@@ -1,0 +1,76 @@
+[Lootshare event] {"kind":"LOOTSHARE","tick":2988,"sequence":7477,"nanos":100000000000,"ping":3452,"timestamp":100000,"itemId":"","name":"","quantity":0,"detail":"system chat"}
+[Lootshare event] {"kind":"RARE_DROP","tick":2988,"sequence":7478,"nanos":100000779542,"ping":3452,"timestamp":100001,"itemId":"","name":"Bronze Bowl","quantity":1,"detail":"system chat"}
+[Lootshare event] {"kind":"TICK","tick":2988,"sequence":7480,"nanos":100026205375,"ping":3453,"timestamp":100026,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"TICK","tick":2989,"sequence":7481,"nanos":100075532500,"ping":3454,"timestamp":100076,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"TICK","tick":2990,"sequence":7483,"nanos":100125824250,"ping":3455,"timestamp":100126,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"TICK","tick":2991,"sequence":7485,"nanos":100177774917,"ping":3456,"timestamp":100178,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"BLOCK","tick":2992,"sequence":7490,"nanos":100234014000,"ping":3457,"timestamp":100234,"itemId":"","name":"","quantity":0,"detail":"container activity or bulk sync"}
+[Lootshare event] {"kind":"TICK","tick":2992,"sequence":7491,"nanos":100234516333,"ping":3457,"timestamp":100235,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"BLOCK","tick":2993,"sequence":7495,"nanos":100282763000,"ping":3458,"timestamp":100283,"itemId":"SKYBLOCK_MENU","name":"SkyBlock Menu (Click)","quantity":0,"detail":"inventory loss or rearrangement"}
+[Lootshare event] {"kind":"INVENTORY","tick":2993,"sequence":7496,"nanos":100282972792,"ping":3458,"timestamp":100283,"itemId":"WHALE_BAIT","name":"Whale Bait","quantity":64,"color":5592575,"detail":"[CONTAINER_SLOT], last packet sequence=7494"}
+[Lootshare event] {"kind":"TICK","tick":2993,"sequence":7497,"nanos":100283005167,"ping":3458,"timestamp":100283,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"TICK","tick":2994,"sequence":7498,"nanos":100327645458,"ping":3459,"timestamp":100328,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"TICK","tick":2995,"sequence":7499,"nanos":100378507208,"ping":3460,"timestamp":100379,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"TICK","tick":2996,"sequence":7501,"nanos":100422037375,"ping":3461,"timestamp":100422,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"TICK","tick":2997,"sequence":7502,"nanos":100471937333,"ping":3462,"timestamp":100472,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"BLOCK","tick":2998,"sequence":7508,"nanos":100521239500,"ping":3463,"timestamp":100521,"itemId":"","name":"","quantity":0,"detail":"container activity or bulk sync"}
+[Lootshare event] {"kind":"TICK","tick":2998,"sequence":7509,"nanos":100521747875,"ping":3463,"timestamp":100522,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"TICK","tick":2999,"sequence":7511,"nanos":100573523667,"ping":3464,"timestamp":100574,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"BLOCK","tick":4550,"sequence":9788,"nanos":178112312375,"ping":4989,"timestamp":178113,"itemId":"","name":"Whale Bait","quantity":11,"detail":"sack withdrawal"}
+[Lootshare event] {"kind":"BLOCK","tick":4550,"sequence":9789,"nanos":178112707000,"ping":4989,"timestamp":178113,"itemId":"","name":"Whale Bait","quantity":11,"detail":"sack withdrawal"}
+[Lootshare event] {"kind":"BLOCK","tick":4550,"sequence":9790,"nanos":178112738542,"ping":4989,"timestamp":178113,"itemId":"","name":"","quantity":0,"detail":"incomplete sack summary"}
+[Lootshare event] {"kind":"SACK","tick":4550,"sequence":9791,"nanos":178112787708,"ping":4989,"timestamp":178114,"itemId":"","name":"Can of Worms","quantity":1,"detail":"mixed"}
+[Lootshare event] {"kind":"SACK","tick":4550,"sequence":9792,"nanos":178112809208,"ping":4989,"timestamp":178114,"itemId":"","name":"Chum","quantity":3,"detail":"mixed"}
+[Lootshare event] {"kind":"SACK","tick":4550,"sequence":9793,"nanos":178112829292,"ping":4989,"timestamp":178114,"itemId":"","name":"Clay Ball","quantity":35,"detail":"mixed"}
+[Lootshare event] {"kind":"SACK","tick":4550,"sequence":9794,"nanos":178112848250,"ping":4989,"timestamp":178114,"itemId":"","name":"Half-Eaten Mushroom","quantity":3,"detail":"mixed"}
+[Lootshare event] {"kind":"SACK","tick":4550,"sequence":9795,"nanos":178112866542,"ping":4989,"timestamp":178114,"itemId":"","name":"Ink Sac","quantity":8,"detail":"mixed"}
+[Lootshare event] {"kind":"SACK","tick":4550,"sequence":9796,"nanos":178112888125,"ping":4989,"timestamp":178114,"itemId":"","name":"Lily Pad","quantity":51,"detail":"mixed"}
+[Lootshare event] {"kind":"SACK","tick":4550,"sequence":9797,"nanos":178112905917,"ping":4989,"timestamp":178114,"itemId":"","name":"Raw Cod","quantity":37,"detail":"mixed"}
+[Lootshare event] {"kind":"SACK","tick":4550,"sequence":9798,"nanos":178112923208,"ping":4989,"timestamp":178114,"itemId":"","name":"Torn Cloth","quantity":1,"detail":"mixed"}
+[Lootshare event] {"kind":"SACK","tick":4550,"sequence":9799,"nanos":178112940292,"ping":4989,"timestamp":178114,"itemId":"WHALE_BAIT","name":"Whale Bait","quantity":8,"detail":"mixed"}
+[Lootshare event] {"kind":"SACK","tick":4550,"sequence":9800,"nanos":178112957750,"ping":4989,"timestamp":178114,"itemId":"","name":"Can of Worms","quantity":1,"detail":"mixed"}
+[Lootshare event] {"kind":"SACK","tick":4550,"sequence":9801,"nanos":178112973833,"ping":4989,"timestamp":178114,"itemId":"","name":"Chum","quantity":3,"detail":"mixed"}
+[Lootshare event] {"kind":"SACK","tick":4550,"sequence":9802,"nanos":178112989875,"ping":4989,"timestamp":178114,"itemId":"","name":"Clay Ball","quantity":35,"detail":"mixed"}
+[Lootshare event] {"kind":"SACK","tick":4550,"sequence":9803,"nanos":178113006167,"ping":4989,"timestamp":178114,"itemId":"","name":"Half-Eaten Mushroom","quantity":3,"detail":"mixed"}
+[Lootshare event] {"kind":"SACK","tick":4550,"sequence":9804,"nanos":178113022750,"ping":4989,"timestamp":178114,"itemId":"","name":"Ink Sac","quantity":8,"detail":"mixed"}
+[Lootshare event] {"kind":"SACK","tick":4550,"sequence":9805,"nanos":178113039500,"ping":4989,"timestamp":178114,"itemId":"","name":"Lily Pad","quantity":51,"detail":"mixed"}
+[Lootshare event] {"kind":"SACK","tick":4550,"sequence":9806,"nanos":178113057292,"ping":4989,"timestamp":178114,"itemId":"","name":"Raw Cod","quantity":37,"detail":"mixed"}
+[Lootshare event] {"kind":"SACK","tick":4550,"sequence":9807,"nanos":178113075917,"ping":4989,"timestamp":178114,"itemId":"","name":"Torn Cloth","quantity":1,"detail":"mixed"}
+[Lootshare event] {"kind":"SACK","tick":4550,"sequence":9808,"nanos":178113095417,"ping":4989,"timestamp":178114,"itemId":"WHALE_BAIT","name":"Whale Bait","quantity":8,"detail":"mixed"}
+[Lootshare event] {"kind":"TICK","tick":4550,"sequence":9812,"nanos":178130129375,"ping":4990,"timestamp":178131,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"TICK","tick":4551,"sequence":9813,"nanos":178179819500,"ping":4990,"timestamp":178181,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"TICK","tick":4552,"sequence":9817,"nanos":178230588542,"ping":4991,"timestamp":178231,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"TICK","tick":4553,"sequence":9818,"nanos":178279902083,"ping":4992,"timestamp":178281,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"TICK","tick":4554,"sequence":9819,"nanos":178330802708,"ping":4993,"timestamp":178332,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"TICK","tick":4555,"sequence":9820,"nanos":178381325792,"ping":4994,"timestamp":178382,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"TICK","tick":4556,"sequence":9821,"nanos":178429952792,"ping":4995,"timestamp":178431,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"LOOTSHARE","tick":4859,"sequence":10044,"nanos":193549111458,"ping":5291,"timestamp":193550,"itemId":"","name":"","quantity":0,"detail":"system chat"}
+[Lootshare event] {"kind":"TICK","tick":4859,"sequence":10045,"nanos":193574586542,"ping":5291,"timestamp":193575,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"TICK","tick":4860,"sequence":10046,"nanos":193640241917,"ping":5291,"timestamp":193641,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"TICK","tick":4861,"sequence":10047,"nanos":193680662042,"ping":5292,"timestamp":193682,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"INVENTORY","tick":4862,"sequence":10049,"nanos":193732338750,"ping":5294,"timestamp":193733,"itemId":"BOX_OF_JUNK","name":"Box of Junk","quantity":1,"color":5592575,"detail":"[CONTAINER_SLOT], last packet sequence=10048"}
+[Lootshare event] {"kind":"TICK","tick":4862,"sequence":10050,"nanos":193732503625,"ping":5294,"timestamp":193733,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"TICK","tick":4863,"sequence":10055,"nanos":193786951792,"ping":5299,"timestamp":193788,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"TICK","tick":4864,"sequence":10056,"nanos":193831772750,"ping":5300,"timestamp":193833,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"TICK","tick":4865,"sequence":10060,"nanos":193884504625,"ping":5301,"timestamp":193885,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"TICK","tick":4866,"sequence":10061,"nanos":193927293333,"ping":5302,"timestamp":193928,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"TICK","tick":4867,"sequence":10062,"nanos":193973612875,"ping":5303,"timestamp":193974,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"TICK","tick":4868,"sequence":10063,"nanos":194030099292,"ping":5304,"timestamp":194031,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"LOOTSHARE","tick":6228,"sequence":12031,"nanos":261999447458,"ping":6575,"timestamp":262001,"itemId":"","name":"","quantity":0,"detail":"system chat"}
+[Lootshare event] {"kind":"LOOTSHARE","tick":6228,"sequence":12032,"nanos":262000094333,"ping":6575,"timestamp":262002,"itemId":"","name":"","quantity":0,"detail":"system chat"}
+[Lootshare event] {"kind":"TICK","tick":6228,"sequence":12034,"nanos":262025617333,"ping":6575,"timestamp":262027,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"TICK","tick":6229,"sequence":12038,"nanos":262075610542,"ping":6577,"timestamp":262077,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"BLOCK","tick":6230,"sequence":12044,"nanos":262124499958,"ping":6578,"timestamp":262126,"itemId":"","name":"","quantity":0,"detail":"container activity or bulk sync"}
+[Lootshare event] {"kind":"TICK","tick":6230,"sequence":12045,"nanos":262124986750,"ping":6578,"timestamp":262126,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"TICK","tick":6231,"sequence":12051,"nanos":262175014250,"ping":6579,"timestamp":262176,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"TICK","tick":6232,"sequence":12053,"nanos":262225161042,"ping":6580,"timestamp":262227,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"BLOCK","tick":6233,"sequence":12058,"nanos":262278243958,"ping":6581,"timestamp":262280,"itemId":"SKYBLOCK_MENU","name":"SkyBlock Menu (Click)","quantity":0,"detail":"inventory loss or rearrangement"}
+[Lootshare event] {"kind":"INVENTORY","tick":6233,"sequence":12059,"nanos":262278423250,"ping":6581,"timestamp":262280,"itemId":"WHALE_BAIT","name":"Whale Bait","quantity":64,"color":5592575,"detail":"[CONTAINER_SLOT], last packet sequence=12057"}
+[Lootshare event] {"kind":"TICK","tick":6233,"sequence":12060,"nanos":262278447792,"ping":6581,"timestamp":262280,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"TICK","tick":6234,"sequence":12061,"nanos":262320640250,"ping":6582,"timestamp":262322,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"TICK","tick":6235,"sequence":12065,"nanos":262372041083,"ping":6583,"timestamp":262373,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"BLOCK","tick":6236,"sequence":12070,"nanos":262420662125,"ping":6584,"timestamp":262422,"itemId":"","name":"","quantity":0,"detail":"container activity or bulk sync"}
+[Lootshare event] {"kind":"TICK","tick":6236,"sequence":12071,"nanos":262421271583,"ping":6584,"timestamp":262423,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"TICK","tick":6237,"sequence":12072,"nanos":262473173667,"ping":6585,"timestamp":262475,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"TICK","tick":6238,"sequence":12076,"nanos":262522737500,"ping":6586,"timestamp":262524,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"TICK","tick":6239,"sequence":12078,"nanos":262574725042,"ping":6587,"timestamp":262576,"itemId":"","name":"","quantity":0,"detail":""}

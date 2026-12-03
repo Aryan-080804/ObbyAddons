@@ -1,0 +1,58 @@
+[Lootshare event] {"kind":"BLOCK","tick":25777,"sequence":8545,"nanos":100000000000,"pingSequence":25383,"timestamp":100000,"itemId":"","name":"","quantity":0,"detail":"incomplete sack summary"}
+[Lootshare event] {"kind":"SACK","tick":25777,"sequence":8546,"nanos":100000051916,"pingSequence":25383,"timestamp":100000,"itemId":"","name":"Enchanted Brown Mushroom","quantity":128,"detail":"mixed"}
+[Lootshare event] {"kind":"SACK","tick":25777,"sequence":8547,"nanos":100000092750,"pingSequence":25383,"timestamp":100000,"itemId":"","name":"Enchanted Melon Slice","quantity":855,"detail":"mixed"}
+[Lootshare event] {"kind":"SACK","tick":25777,"sequence":8548,"nanos":100000125250,"pingSequence":25383,"timestamp":100000,"itemId":"","name":"Enchanted Nether Wart","quantity":290,"detail":"mixed"}
+[Lootshare event] {"kind":"SACK","tick":25777,"sequence":8549,"nanos":100000155500,"pingSequence":25383,"timestamp":100000,"itemId":"","name":"Enchanted Red Mushroom","quantity":126,"detail":"mixed"}
+[Lootshare event] {"kind":"SACK","tick":25777,"sequence":8550,"nanos":100000184416,"pingSequence":25383,"timestamp":100000,"itemId":"","name":"Enchanted Wheat","quantity":178,"detail":"mixed"}
+[Lootshare event] {"kind":"SACK","tick":25777,"sequence":8551,"nanos":100000213416,"pingSequence":25383,"timestamp":100000,"itemId":"","name":"Jelly","quantity":1,"detail":"mixed"}
+[Lootshare event] {"kind":"SACK","tick":25777,"sequence":8552,"nanos":100000241666,"pingSequence":25383,"timestamp":100000,"itemId":"","name":"Not Just a Pest Vinyl","quantity":1,"detail":"mixed"}
+[Lootshare event] {"kind":"SACK","tick":25777,"sequence":8553,"nanos":100000276708,"pingSequence":25383,"timestamp":100000,"itemId":"","name":"Tasty Cheese","quantity":1,"detail":"mixed"}
+[Lootshare event] {"kind":"BLOCK","tick":25777,"sequence":8554,"nanos":100039476625,"pingSequence":25384,"timestamp":100039,"itemId":"","name":"","quantity":0,"detail":"inventory menu open or closing"}
+[Lootshare event] {"kind":"TICK","tick":25777,"sequence":8556,"nanos":100082559500,"pingSequence":25385,"timestamp":100083,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"BLOCK","tick":25778,"sequence":8557,"nanos":100082729958,"pingSequence":25385,"timestamp":100083,"itemId":"","name":"","quantity":0,"detail":"container packet [CONTAINER_CONTENT, CURSOR]"}
+[Lootshare event] {"kind":"TICK","tick":25778,"sequence":8558,"nanos":100132640875,"pingSequence":25385,"timestamp":100133,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"BLOCK","tick":25779,"sequence":8559,"nanos":100132778833,"pingSequence":25385,"timestamp":100133,"itemId":"","name":"","quantity":0,"detail":"inventory menu open or closing"}
+[Lootshare event] {"kind":"TICK","tick":25779,"sequence":8560,"nanos":100182783125,"pingSequence":25386,"timestamp":100183,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"BLOCK","tick":25780,"sequence":8561,"nanos":100182927500,"pingSequence":25386,"timestamp":100183,"itemId":"","name":"","quantity":0,"detail":"inventory menu open or closing"}
+[Lootshare event] {"kind":"TICK","tick":25780,"sequence":8562,"nanos":100232799250,"pingSequence":25387,"timestamp":100233,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"BLOCK","tick":25781,"sequence":8563,"nanos":100232938791,"pingSequence":25387,"timestamp":100233,"itemId":"","name":"","quantity":0,"detail":"inventory menu open or closing"}
+[Lootshare event] {"kind":"TICK","tick":25781,"sequence":8564,"nanos":100283001333,"pingSequence":25388,"timestamp":100283,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"BLOCK","tick":25782,"sequence":8565,"nanos":100283138875,"pingSequence":25388,"timestamp":100283,"itemId":"","name":"","quantity":0,"detail":"inventory menu open or closing"}
+[Lootshare event] {"kind":"TICK","tick":25782,"sequence":8566,"nanos":100333078708,"pingSequence":25389,"timestamp":100333,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"BLOCK","tick":25783,"sequence":8567,"nanos":100333225083,"pingSequence":25389,"timestamp":100333,"itemId":"","name":"","quantity":0,"detail":"inventory menu open or closing"}
+[Lootshare event] {"kind":"TICK","tick":25783,"sequence":8568,"nanos":100333367958,"pingSequence":25389,"timestamp":100333,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"BLOCK","tick":25784,"sequence":8569,"nanos":100389409375,"pingSequence":25391,"timestamp":100389,"itemId":"","name":"","quantity":0,"detail":"inventory menu open or closing"}
+[Lootshare event] {"kind":"TICK","tick":25784,"sequence":8570,"nanos":100440617250,"pingSequence":25392,"timestamp":100441,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"BLOCK","tick":25785,"sequence":8571,"nanos":100440758708,"pingSequence":25392,"timestamp":100441,"itemId":"","name":"","quantity":0,"detail":"inventory menu open or closing"}
+[Lootshare event] {"kind":"TICK","tick":25785,"sequence":8572,"nanos":100482869958,"pingSequence":25392,"timestamp":100483,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"BLOCK","tick":25917,"sequence":8636,"nanos":107023295041,"pingSequence":25523,"timestamp":107023,"itemId":"","name":"","quantity":0,"detail":"incomplete sack summary"}
+[Lootshare event] {"kind":"SACK","tick":25917,"sequence":8637,"nanos":107023386083,"pingSequence":25523,"timestamp":107023,"itemId":"","name":"Compost","quantity":3,"detail":"mixed"}
+[Lootshare event] {"kind":"SACK","tick":25917,"sequence":8638,"nanos":107023432125,"pingSequence":25523,"timestamp":107024,"itemId":"","name":"Dung","quantity":3,"detail":"mixed"}
+[Lootshare event] {"kind":"SACK","tick":25917,"sequence":8639,"nanos":107023462291,"pingSequence":25523,"timestamp":107024,"itemId":"","name":"Enchanted Brown Mushroom","quantity":316,"detail":"mixed"}
+[Lootshare event] {"kind":"SACK","tick":25917,"sequence":8640,"nanos":107023492166,"pingSequence":25523,"timestamp":107024,"itemId":"","name":"Enchanted Melon Slice","quantity":855,"detail":"mixed"}
+[Lootshare event] {"kind":"SACK","tick":25917,"sequence":8641,"nanos":107023520583,"pingSequence":25523,"timestamp":107024,"itemId":"","name":"Enchanted Wild Rose","quantity":231,"detail":"mixed"}
+[Lootshare event] {"kind":"SACK","tick":25917,"sequence":8642,"nanos":107023548666,"pingSequence":25523,"timestamp":107024,"itemId":"","name":"Honey Jar","quantity":3,"detail":"mixed"}
+[Lootshare event] {"kind":"SACK","tick":25917,"sequence":8643,"nanos":107023575166,"pingSequence":25523,"timestamp":107024,"itemId":"","name":"Jelly","quantity":3,"detail":"mixed"}
+[Lootshare event] {"kind":"SACK","tick":25917,"sequence":8644,"nanos":107023603166,"pingSequence":25523,"timestamp":107024,"itemId":"","name":"Plant Matter","quantity":3,"detail":"mixed"}
+[Lootshare event] {"kind":"SACK","tick":25917,"sequence":8645,"nanos":107023628750,"pingSequence":25523,"timestamp":107024,"itemId":"","name":"Tasty Cheese","quantity":2,"detail":"mixed"}
+[Lootshare event] {"kind":"TICK","tick":25923,"sequence":8646,"nanos":107338981791,"pingSequence":25529,"timestamp":107339,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"BLOCK","tick":26037,"sequence":8653,"nanos":113025846000,"pingSequence":25643,"timestamp":113026,"itemId":"","name":"","quantity":0,"detail":"incomplete sack summary"}
+[Lootshare event] {"kind":"SACK","tick":26037,"sequence":8654,"nanos":113025888916,"pingSequence":25643,"timestamp":113026,"itemId":"","name":"Cicada Symphony Vinyl","quantity":1,"detail":"mixed"}
+[Lootshare event] {"kind":"SACK","tick":26037,"sequence":8655,"nanos":113025926916,"pingSequence":25643,"timestamp":113026,"itemId":"","name":"Compost","quantity":3,"detail":"mixed"}
+[Lootshare event] {"kind":"SACK","tick":26037,"sequence":8656,"nanos":113025958541,"pingSequence":25643,"timestamp":113026,"itemId":"","name":"Dung","quantity":3,"detail":"mixed"}
+[Lootshare event] {"kind":"SACK","tick":26037,"sequence":8657,"nanos":113025989916,"pingSequence":25643,"timestamp":113026,"itemId":"","name":"Enchanted Brown Mushroom","quantity":317,"detail":"mixed"}
+[Lootshare event] {"kind":"SACK","tick":26037,"sequence":8658,"nanos":113026019083,"pingSequence":25643,"timestamp":113026,"itemId":"","name":"Enchanted Potato","quantity":311,"detail":"mixed"}
+[Lootshare event] {"kind":"SACK","tick":26037,"sequence":8659,"nanos":113026046833,"pingSequence":25643,"timestamp":113026,"itemId":"","name":"Enchanted Red Mushroom","quantity":128,"detail":"mixed"}
+[Lootshare event] {"kind":"SACK","tick":26037,"sequence":8660,"nanos":113026089458,"pingSequence":25643,"timestamp":113026,"itemId":"","name":"Honey Jar","quantity":3,"detail":"mixed"}
+[Lootshare event] {"kind":"SACK","tick":26037,"sequence":8661,"nanos":113026116541,"pingSequence":25643,"timestamp":113026,"itemId":"","name":"Jelly","quantity":3,"detail":"mixed"}
+[Lootshare event] {"kind":"SACK","tick":26037,"sequence":8662,"nanos":113026143416,"pingSequence":25643,"timestamp":113026,"itemId":"","name":"Plant Matter","quantity":2,"detail":"mixed"}
+[Lootshare event] {"kind":"SACK","tick":26037,"sequence":8663,"nanos":113026170250,"pingSequence":25643,"timestamp":113026,"itemId":"","name":"Tasty Cheese","quantity":2,"detail":"mixed"}
+[Lootshare event] {"kind":"TICK","tick":26043,"sequence":8664,"nanos":113335073416,"pingSequence":25649,"timestamp":113335,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"BLOCK","tick":26196,"sequence":8724,"nanos":121051108500,"pingSequence":25803,"timestamp":121051,"itemId":"","name":"","quantity":0,"detail":"incomplete sack summary"}
+[Lootshare event] {"kind":"SACK","tick":26196,"sequence":8725,"nanos":121051422458,"pingSequence":25803,"timestamp":121052,"itemId":"","name":"Earthworm Ensemble Vinyl","quantity":2,"detail":"mixed"}
+[Lootshare event] {"kind":"SACK","tick":26196,"sequence":8726,"nanos":121051558791,"pingSequence":25803,"timestamp":121052,"itemId":"","name":"Enchanted Cactus Green","quantity":283,"detail":"mixed"}
+[Lootshare event] {"kind":"SACK","tick":26196,"sequence":8727,"nanos":121051935958,"pingSequence":25803,"timestamp":121052,"itemId":"","name":"Enchanted Melon Slice","quantity":854,"detail":"mixed"}
+[Lootshare event] {"kind":"SACK","tick":26196,"sequence":8728,"nanos":121052056250,"pingSequence":25803,"timestamp":121052,"itemId":"","name":"Enchanted Pumpkin","quantity":149,"detail":"mixed"}
+[Lootshare event] {"kind":"SACK","tick":26196,"sequence":8729,"nanos":121052119833,"pingSequence":25803,"timestamp":121052,"itemId":"","name":"Enchanted Red Mushroom","quantity":128,"detail":"mixed"}
+[Lootshare event] {"kind":"SACK","tick":26196,"sequence":8730,"nanos":121052179041,"pingSequence":25803,"timestamp":121053,"itemId":"","name":"Tasty Cheese","quantity":1,"detail":"mixed"}
+[Lootshare event] {"kind":"TICK","tick":26202,"sequence":8731,"nanos":121352646458,"pingSequence":25809,"timestamp":121353,"itemId":"","name":"","quantity":0,"detail":""}

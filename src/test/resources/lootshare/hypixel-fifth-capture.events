@@ -1,0 +1,17 @@
+[Lootshare event] {"kind":"TICK","tick":2855,"sequence":1859,"nanos":100000000000,"pingSequence":2770,"timestamp":100000,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"LOOTSHARE","tick":2856,"sequence":1860,"nanos":100000203958,"pingSequence":2770,"timestamp":100000,"itemId":"","name":"","quantity":0,"detail":"system chat"}
+[Lootshare event] {"kind":"TICK","tick":2859,"sequence":1864,"nanos":100238882958,"pingSequence":2775,"timestamp":100239,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"INVENTORY","tick":2860,"sequence":1865,"nanos":100238942375,"pingSequence":2775,"timestamp":100239,"itemId":"BOX_OF_JUNK","name":"Box of Junk","quantity":1,"color":5592575,"detail":"[CONTAINER_CONTENT], last packet sequence=1863"}
+[Lootshare event] {"kind":"TICK","tick":2866,"sequence":1867,"nanos":100536964167,"pingSequence":2781,"timestamp":100537,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"TICK","tick":2890,"sequence":1871,"nanos":101760982542,"pingSequence":2805,"timestamp":101761,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"TICK","tick":3628,"sequence":2170,"nanos":138662860917,"pingSequence":3517,"timestamp":138663,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"LOOTSHARE","tick":3629,"sequence":2171,"nanos":138663211708,"pingSequence":3517,"timestamp":138663,"itemId":"","name":"Wiki Tiki Shards","quantity":3,"detail":"system chat"}
+[Lootshare event] {"kind":"LOOTSHARE","tick":3629,"sequence":2172,"nanos":138665260333,"pingSequence":3517,"timestamp":138665,"itemId":"","name":"","quantity":0,"detail":"system chat"}
+[Lootshare event] {"kind":"TICK","tick":4272,"sequence":2391,"nanos":170881852708,"pingSequence":4157,"timestamp":170882,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"LOOTSHARE","tick":4273,"sequence":2392,"nanos":170882060917,"pingSequence":4157,"timestamp":170882,"itemId":"","name":"","quantity":0,"detail":"system chat"}
+[Lootshare event] {"kind":"LOOTSHARE","tick":4273,"sequence":2393,"nanos":170883342417,"pingSequence":4157,"timestamp":170883,"itemId":"","name":"","quantity":0,"detail":"system chat"}
+[Lootshare event] {"kind":"TICK","tick":7125,"sequence":3079,"nanos":313491162417,"pingSequence":6940,"timestamp":313491,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"LOOTSHARE","tick":7126,"sequence":3080,"nanos":313491358208,"pingSequence":6940,"timestamp":313491,"itemId":"","name":"","quantity":0,"detail":"system chat"}
+[Lootshare event] {"kind":"LOOTSHARE","tick":7126,"sequence":3081,"nanos":313507880042,"pingSequence":6940,"timestamp":313508,"itemId":"","name":"","quantity":0,"detail":"system chat"}
+[Lootshare event] {"kind":"TICK","tick":7128,"sequence":3082,"nanos":313650832792,"pingSequence":6943,"timestamp":313651,"itemId":"","name":"","quantity":0,"detail":""}
+[Lootshare event] {"kind":"LOOTSHARE","tick":7129,"sequence":3083,"nanos":313651000958,"pingSequence":6943,"timestamp":313651,"itemId":"","name":"","quantity":0,"detail":"system chat"}

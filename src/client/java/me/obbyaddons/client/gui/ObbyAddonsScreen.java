@@ -115,7 +115,7 @@ public final class ObbyAddonsScreen extends Screen {
 
                     feature("Pet Menu Keybinds"),
 
-                    feature("Lootshare Tracker"),
+                    new Entry("Lootshare Tracker", "", null, LootshareSettingsScreen::new),
 
                     feature("Fishing Hotspot Locator", ObbyAddonsScreen::hotspotWindow),
 
