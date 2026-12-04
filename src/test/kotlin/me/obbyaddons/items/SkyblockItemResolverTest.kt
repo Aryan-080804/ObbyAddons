@@ -43,12 +43,12 @@ class SkyblockItemResolverTest {
         for (mode in Mode.entries) {
             val before = LootshareReplay.replay(lines, 3, mode)
             val after = LootshareReplay.replay(lines, 3, mode, resolveLegacyNames = true)
-            val sack = after.filter { it.reward().kind() == SACK }
+            val sack = after.filter { it.reward!!.kind == SACK }
             assertEquals(113, sack.size)
-            assertEquals(2136, sack.sumOf { it.reward().quantity() })
-            assertEquals(expected, sack.associate { it.reward().name() to it.reward().itemId() })
-            assertEquals(setOf(UNATTRIBUTED), sack.map { it.confidence() }.toSet())
-            assertEquals(before.map { it.confidence() to it.evidence() }, after.map { it.confidence() to it.evidence() })
+            assertEquals(2136, sack.sumOf { it.reward!!.quantity })
+            assertEquals(expected, sack.associate { it.reward!!.name to it.reward!!.itemId })
+            assertEquals(setOf(UNATTRIBUTED), sack.map { it.confidence }.toSet())
+            assertEquals(before.map { it.confidence to it.evidence }, after.map { it.confidence to it.evidence })
         }
     }
 

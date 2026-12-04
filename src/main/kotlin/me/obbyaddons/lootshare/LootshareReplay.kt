@@ -30,8 +30,8 @@ object LootshareReplay {
             val marker = line.indexOf(MARKER)
             if (marker < 0) continue
             val event = gson.fromJson(line.substring(marker + MARKER.length), Event::class.java)
-            if (event.kind() == Kind.TICK) {
-                decisions.addAll(engine.advance(event.tick()))
+            if (event.kind == Kind.TICK) {
+                decisions.addAll(engine.advance(event.tick))
             } else {
                 engine.add(if (resolveLegacyNames) withCanonicalId(event) else event)
             }
@@ -42,14 +42,13 @@ object LootshareReplay {
     // Old captures do not preserve the observed-name catalog, so use the offline metadata.
     private fun withCanonicalId(event: Event): Event {
         val id = when {
-            event.itemId().isNotEmpty() -> SkyblockItemResolver.canonicalizeId(event.itemId())
-            event.name().isNotEmpty() && event.kind() in nameOnlyRewards ->
-                SkyblockItemResolver.resolve(event.name()).id
+            event.itemId!!.isNotEmpty() -> SkyblockItemResolver.canonicalizeId(event.itemId)
+            event.name!!.isNotEmpty() && event.kind in nameOnlyRewards ->
+                SkyblockItemResolver.resolve(event.name).id
             else -> return event
         }
-        if (id == event.itemId()) return event
-        return Event(event.kind(), event.tick(), event.sequence(), event.nanos(), event.pingSequence(),
-            event.timestamp(), id, event.name(), event.quantity(), event.color(), event.detail(), event.assistedPlayer())
+        if (id == event.itemId) return event
+        return event.copy(itemId = id)
     }
 
     private val nameOnlyRewards = setOf(Kind.SACK, Kind.LOOTSHARE, Kind.RARE_DROP)

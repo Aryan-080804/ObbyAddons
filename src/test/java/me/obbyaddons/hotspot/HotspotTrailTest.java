@@ -61,6 +61,21 @@ class HotspotTrailTest {
         assertNull(excessive.estimate());
     }
 
+    @Test
+    void packetCoordinatesUseTheSameFilteringAndEstimateAsVectorSamples() {
+        var eye = new Vec3(100, 72, -100);
+        var vectors = new HotspotTrail(eye);
+        var coordinates = new HotspotTrail(eye);
+        for (int index = 0; index < 70; index++) {
+            Vec3 point = eye.add(index * .75, index * .02, index * .05);
+            assertEquals(vectors.add(point), coordinates.add(point.x, point.y, point.z));
+            assertFalse(coordinates.add(point.x, point.y, point.z));
+        }
+        assertEquals(64, coordinates.size());
+        assertEquals(vectors.estimate(), coordinates.estimate());
+        assertFalse(new HotspotTrail(eye).add(Double.POSITIVE_INFINITY, eye.y, eye.z));
+    }
+
     private static Vec3 cubic(Vec3 origin, double t) {
         return origin.add(0.8 * t, 0.02 * t * t, 0.005 * t * t * t);
     }

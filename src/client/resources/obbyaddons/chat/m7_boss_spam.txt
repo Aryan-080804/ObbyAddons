@@ -16,8 +16,3 @@ Storm's Static Field hit you
 Rapid Fire is ready to use! Press DROP to activate it!
 You summoned your 
 This ability is on cooldown for 
-Archer
-Tank
-Berserker
-Healer
-Mage

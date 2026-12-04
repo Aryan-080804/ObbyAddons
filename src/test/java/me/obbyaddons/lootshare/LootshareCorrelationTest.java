@@ -16,6 +16,26 @@ class LootshareCorrelationTest {
     private long sequence;
 
     @Test
+    void idleWatermarksStillRejectLateEventsAndAllowFreshRewards() {
+        var engine = new LootshareCorrelation(3, LootshareCorrelation.Mode.CONSERVATIVE,
+                LootshareCorrelation.Scope.INVENTORY_ONLY);
+        assertTrue(engine.advance(100).isEmpty());
+        engine.add(notice(94, "Shard", 1));
+        engine.add(reward(INVENTORY, 94, "Shard", 1, ""));
+        assertTrue(engine.advance(100).isEmpty());
+
+        Event notice = notice(101, "Shard", 1);
+        engine.add(notice);
+        engine.add(reward(INVENTORY, 102, "Shard", 1, ""));
+        assertTrue(engine.advance(107).isEmpty());
+        var decisions = engine.advance(108);
+        assertEquals(1, decisions.size());
+        assertEquals(INFERRED, decisions.getFirst().confidence());
+        assertEquals(List.of(notice.sequence()), decisions.getFirst().evidence());
+        assertTrue(engine.advance(109).isEmpty());
+    }
+
+    @Test
     void acceptsNamedRewardsInBothPacketOrders() {
         for (int direction : List.of(-1, 1)) {
             Event notice = notice(20, "Mossybit Shards", 2);
