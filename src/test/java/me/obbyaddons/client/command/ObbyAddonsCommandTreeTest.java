@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class ObbyAddonsCommandTreeTest {
     private static final CommandDispatcher<FabricClientCommandSource> COMMANDS = new CommandDispatcher<>();
     private static final List<String> ROUTES = List.of(
-            "", "hud", "loot", "test", "calc", "calc expression", "fishingpet", "fishingpet slot",
+            "", "hud", "loot", "breadcrumbs", "test", "calc", "calc expression", "fishingpet", "fishingpet slot",
             "lootshare", "lootshare status", "lootshare experimental", "lootshare experimental enable",
             "lootshare experimental disable", "lootshare mode conservative", "lootshare mode balanced",
             "lootshare verified", "lootshare sacks", "lootshare sacks enable", "lootshare sacks disable",
@@ -61,7 +61,7 @@ class ObbyAddonsCommandTreeTest {
     @Test
     void acceptsOptionalDefaultsAndArgumentBoundariesForEveryAlias() {
         for (String alias : List.of("obbyaddons", "oa", "ob")) {
-            for (String path : List.of("", " calc", " calc 1 + 2 * (3 - 4)", " fishingpet",
+            for (String path : List.of("", " breadcrumbs", " calc", " calc 1 + 2 * (3 - 4)", " fishingpet",
                     " fishingpet 1", " fishingpet 9", " lootshare experimental",
                     " lootshare advanced window 1", " lootshare advanced window 10",
                     " lootshare color Ab12fF", " lootshare color invalid", " lootshare debug disable")) {

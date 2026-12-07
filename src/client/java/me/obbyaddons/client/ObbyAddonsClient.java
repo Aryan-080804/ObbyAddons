@@ -1,6 +1,7 @@
 package me.obbyaddons.client;
 
 import me.obbyaddons.client.command.ObbyAddonsCommands;
+import me.obbyaddons.client.features.general.breadcrumbs.BreadcrumbFeature;
 import me.obbyaddons.client.config.ObbyConfig;
 
 import me.obbyaddons.client.features.general.chat.ChatCleanerFeature;
@@ -69,6 +70,7 @@ public class ObbyAddonsClient implements ClientModInitializer {
         // =========================
 
         ObbyConfig.load();
+        BreadcrumbFeature.registerKeybind();
         DungeonRunHistory.load();
 
         // =========================

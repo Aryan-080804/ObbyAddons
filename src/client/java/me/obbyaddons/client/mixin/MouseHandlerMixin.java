@@ -1,5 +1,6 @@
 package me.obbyaddons.client.mixin;
 
+import me.obbyaddons.client.features.general.breadcrumbs.BreadcrumbFeature;
 import me.obbyaddons.client.features.general.keybinds.CommandKeybindsFeature;
 import me.obbyaddons.client.gui.CommandKeybindsScreen;
 import net.minecraft.client.Minecraft;
@@ -16,9 +17,16 @@ public class MouseHandlerMixin {
     @Inject(method = "onButton", at = @At("HEAD"), cancellable = true)
     private void obbyaddons$captureSideButton(long window, MouseButtonInfo button, int action, CallbackInfo ci) {
         Minecraft client = Minecraft.getInstance();
-        if (window != 0 && window == client.getWindow().handle() && client.isWindowActive()
+        if (window == 0 || window != client.getWindow().handle()) {
+            return;
+        }
+        if (client.isWindowActive()
                 && client.gui.screen() instanceof CommandKeybindsScreen screen
                 && screen.captureMouse(action, CommandKeybindsFeature.mouseCode(button.button()))) {
+            ci.cancel();
+            return;
+        }
+        if (BreadcrumbFeature.onMouse(client, action, button)) {
             ci.cancel();
         }
     }

@@ -8,6 +8,7 @@ import me.obbyaddons.client.config.ObbyConfig
 import me.obbyaddons.client.features.dungeon.tracker.PriceProvider
 import me.obbyaddons.client.features.general.lootshare.LootshareDetection
 import me.obbyaddons.client.features.general.lootshare.LootshareTracker
+import me.obbyaddons.client.gui.BreadcrumbScreen
 import me.obbyaddons.client.gui.DungeonLootScreen
 import me.obbyaddons.client.gui.HudEditorScreen
 import me.obbyaddons.client.gui.ObbyAddonsScreen
@@ -35,6 +36,7 @@ internal object ClientCommandTree {
                     PriceProvider.refreshNow()
                     openScreen { DungeonLootScreen() }
                 })
+                .then(simpleCommand("breadcrumbs") { openScreen { BreadcrumbScreen() } })
                 .then(simpleCommand("test") { success("Commands are working!") })
                 .then(calculatorCommand())
                 .then(fishingPetCommand())
@@ -274,6 +276,7 @@ internal object ClientCommandTree {
         sendMessage("/oa - Open ObbyAddons")
         sendMessage("/oa hud - Open HUD editor")
         sendMessage("/oa loot - Open dungeon loot tracker")
+        sendMessage("/oa breadcrumbs - Browse saved screenshots and notes")
         sendMessage("/oa lootshare - Show Lootshare settings and attribution status")
         sendMessage("/oa hotspot debug - Toggle Fishing Hotspot Locator logging")
         sendMessage("/oa test - Test command registration")

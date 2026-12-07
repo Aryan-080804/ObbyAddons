@@ -3,6 +3,7 @@ package me.obbyaddons.client.gui
 import me.obbyaddons.feature.Feature
 import me.obbyaddons.feature.FeatureManager
 import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.gui.components.Button
 import net.minecraft.client.gui.components.EditBox
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.input.MouseButtonEvent
@@ -29,6 +30,11 @@ class ObbyAddonsScreen : Screen(Component.literal("ObbyAddons")) {
         box.setCentered(true)
         searchBox = box
         addRenderableWidget(box)
+        val breadcrumbsX = if (width >= 320) maxOf(244, width - 98) else width - 98
+        val breadcrumbsY = if (width >= 320) 8 else height - 57
+        addRenderableWidget(Button.builder(Component.literal("Breadcrumbs")) {
+            minecraft.gui.setScreen(BreadcrumbScreen(this))
+        }.bounds(breadcrumbsX, breadcrumbsY, width - breadcrumbsX - 8, 20).build())
     }
 
     override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {

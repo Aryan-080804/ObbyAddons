@@ -1,5 +1,6 @@
 package me.obbyaddons.client.mixin;
 
+import me.obbyaddons.client.features.general.breadcrumbs.BreadcrumbFeature;
 import me.obbyaddons.client.features.general.keybinds.CommandKeybindsFeature;
 import me.obbyaddons.client.gui.CommandKeybindsScreen;
 import net.minecraft.client.KeyboardHandler;
@@ -21,6 +22,10 @@ public class KeyboardHandlerMixin {
         }
         if (client.isWindowActive() && client.gui.screen() instanceof CommandKeybindsScreen screen
                 && screen.captureKey(action, event)) {
+            ci.cancel();
+            return;
+        }
+        if (BreadcrumbFeature.onKey(client, action, event)) {
             ci.cancel();
         }
     }
